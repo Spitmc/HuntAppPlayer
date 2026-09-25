@@ -2,7 +2,7 @@ function App() {
   return (
     <>
       <header className="header">
-        <h1>Chasse au trésor</h1>
+        <h1 className="text-3xl font-bold">Chasse au trésor</h1>
       </header>
       <main className="main"></main>
       <footer className="footer">
