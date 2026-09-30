@@ -1,3 +1,5 @@
+import { FlagIcon, MapIcon, TrophyIcon, UserIcon } from "lucide-react";
+import logo from "../assets/logo.png";
 import NavLink from "./NavLink.tsx";
 
 function MainNav() {
@@ -6,21 +8,47 @@ function MainNav() {
       aria-label="Navigation principale"
       className="sticky bottom-0 order-last border-t bg-white md:top-0 md:bottom-auto md:order-none md:border-t-0 md:border-b"
     >
-      <ul className="flex items-center justify-around py-2 text-center text-sm">
-        <li>
-          <NavLink href="/hunts">Liste des chasses</NavLink>
+      <ul className="flex items-end px-1 py-2 text-center text-xs md:items-center">
+        <li className="flex flex-1 justify-center">
+          <NavLink href="/hunts">
+            <span className="flex flex-col items-center gap-1">
+              <MapIcon className="size-6" />
+              Explorer
+            </span>
+          </NavLink>
         </li>
-        <li>
-          <NavLink href="/runs">Mes chasses</NavLink>
+        <li className="flex flex-1 justify-center">
+          <NavLink href="/runs">
+            <span className="flex flex-col items-center gap-1">
+              <FlagIcon className="size-6" />
+              Mes chasses
+            </span>
+          </NavLink>
         </li>
-        <li>
-          <NavLink href="/home">Accueil</NavLink>
+        <li className="flex flex-1 justify-center">
+          <NavLink href="/home">
+            <img
+              alt="Accueil"
+              className="-mt-10 h-16 md:mt-0 md:h-10"
+              src={logo}
+            />
+          </NavLink>
         </li>
-        <li>
-          <NavLink href="/score">Score</NavLink>
+        <li className="flex flex-1 justify-center">
+          <NavLink href="/score">
+            <span className="flex flex-col items-center gap-1">
+              <TrophyIcon className="size-6" />
+              Score
+            </span>
+          </NavLink>
         </li>
-        <li>
-          <NavLink href="/profile">Profil</NavLink>
+        <li className="flex flex-1 justify-center">
+          <NavLink href="/profile">
+            <span className="flex flex-col items-center gap-1">
+              <UserIcon className="size-6" />
+              Profil
+            </span>
+          </NavLink>
         </li>
       </ul>
     </nav>
