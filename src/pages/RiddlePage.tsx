@@ -27,7 +27,7 @@ function RiddlePage() {
           {riddle.statement}
         </label>
         <textarea
-          className="rounded-md border px-3 py-2 resize-none"
+          className="resize-none rounded-md border px-3 py-2"
           id={answerId}
           name="answer"
           placeholder="Tapez votre réponse ici…"
