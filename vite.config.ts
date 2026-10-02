@@ -9,4 +9,13 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
   ],
+  server: {
+    proxy: {
+      "/api": {
+        changeOrigin: true,
+        secure: false,
+        target: "https://127.0.0.1:8000",
+      },
+    },
+  },
 });
