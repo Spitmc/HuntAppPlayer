@@ -1,50 +1,64 @@
 import HuntCard from "../components/HuntCard.tsx";
+import StatusMessage from "../components/StatusMessage.tsx";
+import { useFetch } from "../hooks/useFetch.ts";
+import type { Collection } from "../types/Collection.ts";
+import type { Hunt } from "../types/Hunt.ts";
+import { formatDifficulty } from "../utils/formatDifficulty.ts";
+
+interface HuntCardListProps {
+  hunts: Hunt[];
+}
 
 /**
- * fake data until the page is connected to the API.
+ * Only published hunts are shown.
  */
-const hunts = [
-  {
-    description: "Partez à la découvertede l'IUT",
-    difficulty: "Facile",
-    estimatedMinutes: 84,
-    id: 1,
-    title: "Les secrets de l'IUT",
-  },
-  {
-    description: "Une chasse rapide entre la U10 et la U10bis",
-    difficulty: "Moyenne",
-    estimatedMinutes: 45,
-    id: 2,
-    title: "Chasse de la U10",
-  },
-  {
-    description: "La clim perdue du batiment U",
-    difficulty: "Difficile",
-    estimatedMinutes: 120,
-    id: 3,
-    title: "Le clim perdue",
-  },
-];
+function isPublished(hunt: Hunt): boolean {
+  return hunt.huntStatus === "HUNT_PUBLISHED";
+}
+
+function HuntCardList({ hunts }: HuntCardListProps) {
+  if (hunts.length === 0) {
+    return (
+      <StatusMessage>Aucune chasse disponible pour le moment.</StatusMessage>
+    );
+  }
+
+  return (
+    <ul className="flex flex-col gap-3">
+      {hunts.map((hunt) => (
+        <li key={hunt.id}>
+          <HuntCard
+            description={hunt.huntDescription ?? ""}
+            difficulty={formatDifficulty(hunt.difficultyLevel)}
+            estimatedMinutes={hunt.huntEstimatedMinutes}
+            id={hunt.id}
+            title={hunt.huntTitle}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function HuntListPage() {
+  const hunts = useFetch<Collection<Hunt>>("/api/hunts");
+
   return (
     <>
       <h1>Liste des chasses</h1>
-      <ul className="flex flex-col gap-3">
-        {hunts.map((hunt) => (
-          <li key={hunt.id}>
-            <HuntCard
-              description={hunt.description}
-              difficulty={hunt.difficulty}
-              estimatedMinutes={hunt.estimatedMinutes}
-              id={hunt.id}
-              title={hunt.title}
-            />
-          </li>
-        ))}
-      </ul>
+      {hunts.status === "loading" && (
+        <StatusMessage isLoading>Chargement des chasses…</StatusMessage>
+      )}
+      {hunts.status === "error" && (
+        <StatusMessage onRetry={hunts.retry}>
+          Impossible de charger les chasses.
+        </StatusMessage>
+      )}
+      {hunts.status === "success" && (
+        <HuntCardList hunts={hunts.data.member.filter(isPublished)} />
+      )}
     </>
   );
 }
+
 export default HuntListPage;
