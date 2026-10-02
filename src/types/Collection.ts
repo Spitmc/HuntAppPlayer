@@ -6,4 +6,9 @@ export interface Collection<T> {
   "@type": "Collection";
   member: T[];
   totalItems: number;
+  view?: {
+    "@id": string;
+    "@type": "PartialCollectionView";
+    next?: string;
+  };
 }
