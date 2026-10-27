@@ -2,34 +2,34 @@ export interface MyTeam {
   clanId: null | number;
 }
 
-export interface TeamDetail extends TeamSummary {
-  inviteCode: null | string;
-  isMember: boolean;
-  members: TeamMember[];
+export interface Team {
+  "@id": string;
+  clanCreatedAt: string;
+  clanDescription: null | string;
+  clanInviteCode?: string;
+  clanJoinMode: TeamJoinMode;
+  clanName: string;
+  id: number;
+  memberCount: number;
+  score?: number;
 }
 
 export type TeamJoinMode = "CLAN_INVITE" | "CLAN_OPEN";
 
 export interface TeamMember {
-  nickname: string;
-  role: string;
-  score: number;
+  clanJoinedAt: string;
+  clanRole: TeamRole;
+  score?: number;
+  userId: number;
+  userNickname: string;
 }
 
 export interface TeamMessage {
-  content: string;
   id: number;
-  isMine: boolean;
-  sender: null | string;
-  sentAt: string;
+  messageContent: string;
+  senderId: null | number;
+  senderNickname: null | string;
+  sendAt: string;
 }
 
-export interface TeamSummary {
-  description: null | string;
-  id: number;
-  joinMode: TeamJoinMode;
-  maxMembers: number;
-  memberCount: number;
-  name: string;
-  score: number;
-}
+export type TeamRole = "CLAN_CHIEF" | "CLAN_MEMBER";
