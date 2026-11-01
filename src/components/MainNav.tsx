@@ -1,4 +1,9 @@
-import { FlagIcon, MapIcon, TrophyIcon, UserIcon } from "lucide-react";
+import {
+  ClipboardListIcon,
+  MapIcon,
+  UserIcon,
+  UsersIcon,
+} from "lucide-react";
 import logo from "../assets/logo.png";
 import NavLink from "./NavLink.tsx";
 
@@ -12,15 +17,15 @@ function MainNav() {
         <li className="flex flex-1 justify-center">
           <NavLink href="/hunts">
             <span className="flex flex-col items-center gap-1">
-              <MapIcon className="size-6" />
-              Explorer
+              <ClipboardListIcon className="size-6" />
+              Liste des chasses
             </span>
           </NavLink>
         </li>
         <li className="flex flex-1 justify-center">
           <NavLink href="/runs">
             <span className="flex flex-col items-center gap-1">
-              <FlagIcon className="size-6" />
+              <MapIcon className="size-6" />
               Mes chasses
             </span>
           </NavLink>
@@ -35,10 +40,10 @@ function MainNav() {
           </NavLink>
         </li>
         <li className="flex flex-1 justify-center">
-          <NavLink href="/score">
+          <NavLink href="/team">
             <span className="flex flex-col items-center gap-1">
-              <TrophyIcon className="size-6" />
-              Score
+              <UsersIcon className="size-6" />
+              Équipe
             </span>
           </NavLink>
         </li>
