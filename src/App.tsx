@@ -9,7 +9,10 @@ import ProfilePage from "./pages/ProfilePage.tsx";
 import RegisterPage from "./pages/RegisterPage.tsx";
 import RiddlePage from "./pages/RiddlePage.tsx";
 import RunListPage from "./pages/RunListPage.tsx";
-import ScorePage from "./pages/ScorePage.tsx";
+import TeamCreatePage from "./pages/TeamCreatePage.tsx";
+import TeamDetailPage from "./pages/TeamDetailPage.tsx";
+import TeamHomePage from "./pages/TeamHomePage.tsx";
+import TeamListPage from "./pages/TeamListPage.tsx";
 import WelcomePage from "./pages/WelcomePage.tsx";
 
 function App() {
@@ -26,7 +29,15 @@ function App() {
             <Route component={HuntDetailPage} path="/hunts/:id" />
             <Route component={RunListPage} path="/runs" />
             <Route component={RiddlePage} path="/runs/:id" />
-            <Route component={ScorePage} path="/score" />
+            <Route component={TeamHomePage} path="/team" />
+            <Route path="/team/new">
+              <TeamListPage />
+              <TeamCreatePage />
+            </Route>
+            <Route path="/team/:id">
+              <TeamListPage />
+              <TeamDetailPage />
+            </Route>
             <Route component={ProfilePage} path="/profile" />
             <Route component={NotFoundPage} />
           </Switch>

@@ -8,6 +8,7 @@ import { formatDifficulty } from "../utils/formatDifficulty.ts";
 import { formatDuration } from "../utils/formatDuration.ts";
 import type { ProfileRun } from "../types/Run.ts";
 import type { Me } from "../types/User.ts";
+import ScoreSection from "../components/ScoreSection.tsx";
 
 function getDurationMinutes(run: ProfileRun): number {
   if (run.endedAt === null) {
@@ -122,6 +123,7 @@ function ProfilePage() {
           </li>
         ))}
       </ul>
+      <ScoreSection />
     </>
   );
 }
