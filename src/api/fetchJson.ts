@@ -31,8 +31,13 @@ export async function fetchJson<T>(
 ): Promise<T> {
   await wait(DEV_DELAY_MS);
 
+  const token = localStorage.getItem("jwt_token");
+
   const response = await fetch(path, {
-    headers: { Accept: "application/ld+json" },
+    headers: {
+      Accept: "application/ld+json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     signal,
   });
 

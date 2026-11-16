@@ -9,7 +9,7 @@ export type HuntStatus = "HUNT_ARCHIVED" | "HUNT_DRAFT" | "HUNT_PUBLISHED";
 export interface Hunt {
   "@id": string;
   "@type": "Hunt";
-  coverImage?: string;
+  coverImageDataUri?: null | string;
   difficultyLevel: HuntDifficulty;
   huntCreatedAt: string;
   huntDescription?: string;

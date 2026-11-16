@@ -1,35 +1,63 @@
-import { SettingsIcon } from "lucide-react";
+import { LogOutIcon, SettingsIcon } from "lucide-react";
+import { Redirect, useLocation } from "wouter";
+import { ApiError } from "../api/fetchJson.ts";
 import ImagePlaceholder from "../components/ImagePlaceholder.tsx";
+import StatusMessage from "../components/StatusMessage.tsx";
+import { useFetch } from "../hooks/useFetch.ts";
+import { formatDifficulty } from "../utils/formatDifficulty.ts";
 import { formatDuration } from "../utils/formatDuration.ts";
+import type { ProfileRun } from "../types/Run.ts";
+import type { Me } from "../types/User.ts";
 
-/**
- * fake data until the page is connected to the API.
- */
-const data = {
-  history: [
-    {
-      difficulty: "Facile",
-      durationMinutes: 84,
-      endedAt: "2026-09-24",
-      id: 1,
-      riddleCount: 13,
-      score: 324,
-      title: "Les secrets de l'IUT",
-    },
-    {
-      difficulty: "Moyenne",
-      durationMinutes: 52,
-      endedAt: "2026-09-18",
-      id: 2,
-      riddleCount: 6,
-      score: 180,
-      title: "Chasse de la U10",
-    },
-  ],
-  user: { firstName: "Prénom", lastName: "Nom", nickname: "Pseudonyme" },
-};
+function getDurationMinutes(run: ProfileRun): number {
+  if (run.endedAt === null) {
+    return 0;
+  }
+
+  return Math.round(
+    (new Date(run.endedAt).getTime() - new Date(run.startedAt).getTime()) /
+      60000,
+  );
+}
+
+function isUnauthorized(error: Error | null): boolean {
+  return error instanceof ApiError && error.status === 401;
+}
 
 function ProfilePage() {
+  const [, setLocation] = useLocation(),
+    me = useFetch<Me>("/api/me"),
+    runs = useFetch<ProfileRun[]>("/api/me/runs");
+
+  const handleLogout = () => {
+    localStorage.removeItem("jwt_token");
+    setLocation("/login");
+  };
+
+  if (isUnauthorized(me.error) || isUnauthorized(runs.error)) {
+    localStorage.removeItem("jwt_token");
+    return <Redirect to="/login" />;
+  }
+
+  if (me.status === "loading" || runs.status === "loading") {
+    return <StatusMessage isLoading>Chargement du profil…</StatusMessage>;
+  }
+
+  if (me.status === "error" || runs.status === "error") {
+    return (
+      <StatusMessage
+        onRetry={() => {
+          me.retry();
+          runs.retry();
+        }}
+      >
+        Impossible de charger le profil.
+      </StatusMessage>
+    );
+  }
+
+  const user = me.data;
+
   return (
     <>
       <div className="flex items-center justify-between">
@@ -43,9 +71,9 @@ function ProfilePage() {
         </button>
       </div>
       <section className="flex flex-col gap-3 rounded-2xl border p-4">
-        <p className="text-2xl">{data.user.nickname}</p>
+        <p className="text-2xl">{user.nickname}</p>
         <p className="text-lg">
-          {data.user.lastName} {data.user.firstName}
+          {user.lastName} {user.firstName}
         </p>
         <div className="flex gap-4">
           <button
@@ -61,22 +89,35 @@ function ProfilePage() {
             Messages
           </button>
         </div>
+        <button
+          className="flex items-center justify-center gap-1 rounded-lg border border-red-700 py-1 text-red-700"
+          onClick={handleLogout}
+          type="button"
+        >
+          <LogOutIcon className="size-4" />
+          Se déconnecter
+        </button>
       </section>
       <h2 className="text-2xl">Historique des chasses</h2>
+      {runs.data.length === 0 && (
+        <StatusMessage>Aucune chasse terminée pour le moment.</StatusMessage>
+      )}
       <ul className="flex flex-col gap-3">
-        {data.history.map((hunt) => (
-          <li className="flex overflow-hidden rounded-2xl border" key={hunt.id}>
+        {runs.data.map((run) => (
+          <li className="flex overflow-hidden rounded-2xl border" key={run.id}>
             <ImagePlaceholder className="w-28 shrink-0 border-r" />
             <div className="flex min-w-0 flex-col p-3 text-sm">
-              <h3 className="truncate text-base font-bold">{hunt.title}</h3>
-              <p>
-                Terminé le :{" "}
-                {new Date(hunt.endedAt).toLocaleDateString("fr-FR")}
-              </p>
-              <p>Temps : {formatDuration(hunt.durationMinutes)}</p>
-              <p>Score : {hunt.score} points</p>
-              <p>Difficulté : {hunt.difficulty}</p>
-              <p>Nb. d'énigmes : {hunt.riddleCount}</p>
+              <h3 className="truncate text-base font-bold">{run.hunt.title}</h3>
+              {run.endedAt !== null && (
+                <p>
+                  Terminé le :{" "}
+                  {new Date(run.endedAt).toLocaleDateString("fr-FR")}
+                </p>
+              )}
+              <p>Temps : {formatDuration(getDurationMinutes(run))}</p>
+              <p>Score : {run.finalScore ?? 0} points</p>
+              <p>Difficulté : {formatDifficulty(run.hunt.difficulty)}</p>
+              <p>Nb. d'énigmes : {run.hunt.riddleCount}</p>
             </div>
           </li>
         ))}

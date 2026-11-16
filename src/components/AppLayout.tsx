@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Redirect } from "wouter";
 import MainNav from "./MainNav.tsx";
 
 interface AppLayoutProps {
@@ -6,6 +7,10 @@ interface AppLayoutProps {
 }
 
 function AppLayout({ children }: AppLayoutProps) {
+  if (localStorage.getItem("jwt_token") === null) {
+    return <Redirect to="/login" />;
+  }
+
   return (
     <div className="flex min-h-dvh flex-col">
       <a className="sr-only focus:not-sr-only" href="#main-content">
