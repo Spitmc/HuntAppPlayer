@@ -57,11 +57,7 @@ function AnswerField({ step }: AnswerFieldProps) {
     <textarea
       className="resize-none rounded-md border px-3 py-2"
       name="answer"
-      placeholder={
-        step.riddleType === "RIDDLE_TYPE_QR"
-          ? "Saisissez le code du QR code…"
-          : "Tapez votre réponse ici…"
-      }
+      placeholder="Tapez votre réponse ici…"
       required
       rows={3}
     />

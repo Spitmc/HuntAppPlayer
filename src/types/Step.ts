@@ -1,5 +1,5 @@
 export type RiddleType =
-  "RIDDLE_TYPE_GPS" | "RIDDLE_TYPE_MCQ" | "RIDDLE_TYPE_QR" | "RIDDLE_TYPE_TEXT";
+  "RIDDLE_TYPE_GPS" | "RIDDLE_TYPE_MCQ" | "RIDDLE_TYPE_TEXT";
 
 export interface CurrentStep {
   arrivedAt?: string;
