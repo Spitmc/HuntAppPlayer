@@ -56,8 +56,6 @@ function ProfilePage() {
     );
   }
 
-  const user = me.data;
-
   return (
     <>
       <div className="flex items-center justify-between">
@@ -71,9 +69,9 @@ function ProfilePage() {
         </button>
       </div>
       <section className="flex flex-col gap-3 rounded-2xl border p-4">
-        <p className="text-2xl">{user.nickname}</p>
+        <p className="text-2xl">{me.data.nickname}</p>
         <p className="text-lg">
-          {user.lastName} {user.firstName}
+          {me.data.lastName} {me.data.firstName}
         </p>
         <div className="flex gap-4">
           <button
