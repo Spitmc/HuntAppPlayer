@@ -1,5 +1,5 @@
 import { ClipboardListIcon, MapIcon, UserIcon, UsersIcon } from "lucide-react";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo.webp";
 import NavLink from "./NavLink.tsx";
 
 function MainNav() {

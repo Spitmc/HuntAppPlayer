@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo.webp";
 
 function WelcomePage() {
   return (
