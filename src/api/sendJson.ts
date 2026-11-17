@@ -6,7 +6,7 @@ interface ErrorBody {
   violations?: { message: string }[];
 }
 
-export async function sendJson<T = undefined>(
+export async function sendJson<T = void>(
   path: string,
   body: Record<string, string> = {},
 ): Promise<T> {
@@ -32,7 +32,7 @@ export async function sendJson<T = undefined>(
   }
 
   if (response.status === 204) {
-    return undefined as T;
+    return null as T;
   }
 
   return (await response.json()) as T;

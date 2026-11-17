@@ -89,7 +89,7 @@ function TeamDetailPage() {
           <p>{detail.clanDescription ?? "Aucune description."}</p>
         </div>
         <div className="flex shrink-0 flex-col gap-2">
-          {detail.score !== undefined && (
+          {typeof detail.score === "number" && (
             <StatBadge icon={TrophyIcon} label="Score" value={detail.score} />
           )}
           <StatBadge
@@ -99,7 +99,7 @@ function TeamDetailPage() {
           />
         </div>
       </section>
-      {isMember && detail.clanInviteCode !== undefined && (
+      {isMember && typeof detail.clanInviteCode === "string" && (
         <p className="text-sm">
           Code d'invitation : <strong>{detail.clanInviteCode}</strong>
         </p>
@@ -167,7 +167,7 @@ function TeamDetailPage() {
                 <span className="ml-1 text-xs font-normal">(chef)</span>
               )}
             </span>
-            {member.score !== undefined && (
+            {typeof member.score === "number" && (
               <StatBadge icon={TrophyIcon} label="Score" value={member.score} />
             )}
           </li>
