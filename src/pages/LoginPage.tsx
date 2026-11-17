@@ -5,7 +5,7 @@ import FormField from "../components/FormField.tsx";
 function LoginPage() {
   const [, setLocation] = useLocation(),
     [error, setError] = useState(""),
-    handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
       event.preventDefault();
       setError("");
 
@@ -13,23 +13,25 @@ function LoginPage() {
         userEmail = formData.get("username"),
         password = formData.get("password");
 
-      try {
-        const response = await fetch("/api/login_check", {
-          body: JSON.stringify({ password, userEmail }),
-          headers: { "Content-Type": "application/json" },
-          method: "POST",
-        });
+      fetch("/api/login_check", {
+        body: JSON.stringify({ password, userEmail }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      })
+        .then(async (response) => {
+          if (!response.ok) {
+            setError("Identifiants incorrects.");
+            return;
+          }
 
-        if (response.ok) {
-          const data = await response.json();
+          const data = (await response.json()) as { token: string };
+
           localStorage.setItem("jwt_token", data.token);
           setLocation("/home");
-        } else {
-          setError("Identifiants incorrects.");
-        }
-      } catch (err) {
-        setError("Impossible de joindre le serveur d'authentification.");
-      }
+        })
+        .catch(() => {
+          setError("Impossible de joindre le serveur d'authentification.");
+        });
     };
 
   return (
