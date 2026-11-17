@@ -53,7 +53,11 @@ function TeamTypeSelector({ label, onChange }: TeamTypeSelectorProps) {
   );
 }
 
-function TeamCreatePage() {
+interface TeamCreatePageProps {
+  onTeamChange: () => void;
+}
+
+function TeamCreatePage({ onTeamChange }: TeamCreatePageProps) {
   const [, setLocation] = useLocation(),
     [error, setError] = useState(""),
     [isSending, setIsSending] = useState(false),
@@ -79,6 +83,7 @@ function TeamCreatePage() {
       })
         .then(() => {
           setLocation("/team");
+          onTeamChange();
         })
         .catch((createError: unknown) => {
           setError(

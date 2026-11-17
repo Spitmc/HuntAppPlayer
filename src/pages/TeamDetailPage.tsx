@@ -6,19 +6,24 @@ import StatBadge from "../components/StatBadge.tsx";
 import StatusMessage from "../components/StatusMessage.tsx";
 import TeamActions from "../components/TeamActions.tsx";
 import TeamMemberList from "../components/TeamMemberList.tsx";
-import { useFetch } from "../hooks/useFetch.ts";
+import { type FetchResult, useFetch } from "../hooks/useFetch.ts";
 import type { Collection } from "../types/Collection.ts";
 import type { MyTeam, Team, TeamMember } from "../types/Team.ts";
 import { MAX_TEAM_MEMBERS } from "../utils/teamLimits.ts";
 
 const TITLE = "Détails de l'équipe";
 
-function TeamDetailPage() {
+interface TeamDetailPageProps {
+  // Loaded once by TeamHomePage, which keeps it while dialogs open and close.
+  myTeam: FetchResult<MyTeam> & { retry: () => void };
+  onTeamChange: () => void;
+}
+
+function TeamDetailPage({ myTeam, onTeamChange }: TeamDetailPageProps) {
   const { id } = useParams<{ id: string }>(),
     [error, setError] = useState(""),
     [inviteCode, setInviteCode] = useState(""),
     members = useFetch<Collection<TeamMember>>(`/api/clans/${id}/members`),
-    myTeam = useFetch<MyTeam>("/api/me/clan"),
     team = useFetch<Team>(`/api/clans/${id}`);
 
   if (
@@ -79,6 +84,7 @@ function TeamDetailPage() {
         error={error}
         inviteCode={inviteCode}
         myClanId={myTeam.data.clanId}
+        onTeamChange={onTeamChange}
         setError={setError}
         setInviteCode={setInviteCode}
         team={team.data}

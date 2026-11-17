@@ -15,10 +15,7 @@ const HomePage = lazy(() => import("./pages/HomePage.tsx")),
   RegisterPage = lazy(() => import("./pages/RegisterPage.tsx")),
   RiddlePage = lazy(() => import("./pages/RiddlePage.tsx")),
   RunListPage = lazy(() => import("./pages/RunListPage.tsx")),
-  TeamCreatePage = lazy(() => import("./pages/TeamCreatePage.tsx")),
-  TeamDetailPage = lazy(() => import("./pages/TeamDetailPage.tsx")),
   TeamHomePage = lazy(() => import("./pages/TeamHomePage.tsx")),
-  TeamListPage = lazy(() => import("./pages/TeamListPage.tsx")),
   WelcomePage = lazy(() => import("./pages/WelcomePage.tsx")),
   PAGE_FALLBACK = <StatusMessage isLoading>Chargement…</StatusMessage>;
 
@@ -38,15 +35,8 @@ function App() {
                 <Route component={HuntDetailPage} path="/hunts/:id" />
                 <Route component={RunListPage} path="/runs" />
                 <Route component={RiddlePage} path="/runs/:id" />
-                <Route component={TeamHomePage} path="/team" />
-                {/* A single list stays mounted behind both dialogs. */}
-                <Route path="/team/:id">
-                  <TeamListPage />
-                  <Switch>
-                    <Route component={TeamCreatePage} path="/team/new" />
-                    <Route component={TeamDetailPage} />
-                  </Switch>
-                </Route>
+                {/* /team, /team/new and /team/:id: see TeamHomePage. */}
+                <Route component={TeamHomePage} path="/team/:id?" />
                 <Route component={ProfilePage} path="/profile" />
                 <Route component={NotFoundPage} />
               </Switch>

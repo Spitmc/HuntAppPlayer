@@ -7,6 +7,7 @@ interface TeamActionsProps {
   error: string;
   inviteCode: string;
   myClanId: null | number;
+  onTeamChange: () => void;
   setError: (error: string) => void;
   setInviteCode: (inviteCode: string) => void;
   team: Team;
@@ -17,6 +18,7 @@ function TeamActions({
   error,
   inviteCode,
   myClanId,
+  onTeamChange,
   setError,
   setInviteCode,
   team,
@@ -36,6 +38,7 @@ function TeamActions({
       sendJson(path, body)
         .then(() => {
           setLocation("/team");
+          onTeamChange();
         })
         .catch((actionError: unknown) => {
           setError(
