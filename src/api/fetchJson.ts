@@ -16,17 +16,17 @@ export class ApiError extends Error {
   }
 }
 
-function wait(milliseconds: number): Promise<void> {
+/*function wait(milliseconds: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, milliseconds);
   });
-}
+}*/
 
 export async function fetchJson<T>(
   path: string,
   signal?: AbortSignal,
 ): Promise<T> {
-  await wait(DEV_DELAY_MS);
+  //await wait(DEV_DELAY_MS);
 
   const token = localStorage.getItem("jwt_token"),
     response = await fetch(path, {
