@@ -8,31 +8,25 @@ interface StoredResult<T> {
   result: FetchResult<T[]>;
 }
 
+type FetchAllResult<T> = FetchResult<T[]> & { retry: () => void };
+
 const LOADING = { data: null, error: null, status: "loading" } as const;
 
 async function fetchAllPages<T>(
   path: string,
   signal: AbortSignal,
 ): Promise<T[]> {
-  const items: T[] = [];
-  let nextPath: string | undefined = path;
+  const page = await fetchJson<Collection<T>>(path, signal),
+    next = page.view?.next;
 
-  while (nextPath !== undefined) {
-    const page: Collection<T> = await fetchJson<Collection<T>>(
-      nextPath,
-      signal,
-    );
-
-    items.push(...page.member);
-    nextPath = page.view?.next;
+  if (typeof next !== "string") {
+    return page.member;
   }
 
-  return items;
+  return [...page.member, ...(await fetchAllPages<T>(next, signal))];
 }
 
-export function useFetchAll<T>(
-  path: string,
-): FetchResult<T[]> & { retry: () => void } {
+export function useFetchAll<T>(path: string): FetchAllResult<T> {
   const [attempt, setAttempt] = useState(0),
     [stored, setStored] = useState<StoredResult<T>>({
       key: "",
