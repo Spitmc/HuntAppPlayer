@@ -13,7 +13,13 @@ interface TeamResultsProps {
 }
 
 function TeamResults({ query }: TeamResultsProps) {
-  const teams = useFetchAll<Team>("/api/clans");
+  const teams = useFetchAll<Team>("/api/clans"),
+    results =
+      teams.status === "success"
+        ? teams.data.filter((team) =>
+            team.clanName.toLowerCase().includes(query),
+          )
+        : [];
 
   if (teams.status === "loading") {
     return <StatusMessage isLoading>Chargement des équipes…</StatusMessage>;
@@ -26,10 +32,6 @@ function TeamResults({ query }: TeamResultsProps) {
       </StatusMessage>
     );
   }
-
-  const results = teams.data.filter((team) =>
-    team.clanName.toLowerCase().includes(query),
-  );
 
   if (results.length === 0) {
     return <StatusMessage>Aucune équipe trouvée.</StatusMessage>;
@@ -58,7 +60,7 @@ function TeamResults({ query }: TeamResultsProps) {
               label="Membres"
               value={`${String(team.memberCount)}/${String(MAX_TEAM_MEMBERS)}`}
             />
-            {team.score !== undefined && (
+            {typeof team.score === "number" && (
               <StatBadge icon={TrophyIcon} label="Score" value={team.score} />
             )}
           </Link>
