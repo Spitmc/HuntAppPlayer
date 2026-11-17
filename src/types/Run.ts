@@ -1,5 +1,12 @@
 import type { HuntDifficulty } from "./Hunt.ts";
 
+export interface OngoingRun {
+  hunt: { id: number; riddleCount: number; title: string };
+  id: number;
+  solvedCount: number;
+  startedAt: string;
+}
+
 export interface ProfileRun {
   endedAt: null | string;
   finalScore: null | number;
