@@ -1,7 +1,7 @@
 /**
  * Artificial delay added to every request in development
  */
-const DEV_DELAY_MS = import.meta.env.DEV ? 1500 : 0;
+// const DEV_DELAY_MS = import.meta.env.DEV ? 1500 : 0; Remove it so you can see the app's actual performance.
 
 /**
  * Error thrown when the API answers with an HTTP error status.
