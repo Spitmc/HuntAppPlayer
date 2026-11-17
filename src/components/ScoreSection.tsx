@@ -26,22 +26,8 @@ function ScoreRow({ entry, isMe }: { entry: RankingEntry; isMe: boolean }) {
   );
 }
 
-function ScoreSection() {
-  const score = useFetch<ScoreData>("/api/me/score");
-
-  if (score.status === "loading") {
-    return <StatusMessage isLoading>Chargement du classement…</StatusMessage>;
-  }
-
-  if (score.status === "error") {
-    return (
-      <StatusMessage onRetry={score.retry}>
-        Impossible de charger le classement.
-      </StatusMessage>
-    );
-  }
-
-  const { me, ranking, stats } = score.data,
+function ScoreContent({ data }: { data: ScoreData }) {
+  const { me, ranking, stats } = data,
     statItems = [
       {
         icon: TimerIcon,
@@ -105,6 +91,24 @@ function ScoreSection() {
       </ul>
     </>
   );
+}
+
+function ScoreSection() {
+  const score = useFetch<ScoreData>("/api/me/score");
+
+  if (score.status === "loading") {
+    return <StatusMessage isLoading>Chargement du classement…</StatusMessage>;
+  }
+
+  if (score.status === "error") {
+    return (
+      <StatusMessage onRetry={score.retry}>
+        Impossible de charger le classement.
+      </StatusMessage>
+    );
+  }
+
+  return <ScoreContent data={score.data} />;
 }
 
 export default ScoreSection;
