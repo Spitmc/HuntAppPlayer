@@ -6,9 +6,52 @@ import Dialog from "../components/Dialog.tsx";
 import type { Team, TeamJoinMode } from "../types/Team.ts";
 
 const TEAM_TYPES: { label: string; value: TeamJoinMode }[] = [
-  { label: "Ouvert", value: "CLAN_OPEN" },
-  { label: "Sur invitation", value: "CLAN_INVITE" },
-];
+    { label: "Ouvert", value: "CLAN_OPEN" },
+    { label: "Sur invitation", value: "CLAN_INVITE" },
+  ],
+  getFormString = (formData: FormData, key: string) => {
+    const value = formData.get(key);
+    return typeof value === "string" ? value.trim() : "";
+  };
+
+interface TeamTypeSelectorProps {
+  label: string;
+  onChange: (step: number) => void;
+}
+
+function TeamTypeSelector({ label, onChange }: TeamTypeSelectorProps) {
+  return (
+    <div className="flex items-center gap-2">
+      <span>Type :</span>
+      <button
+        aria-label="Type précédent"
+        className="rounded bg-black p-1 text-white"
+        onClick={() => {
+          onChange(-1);
+        }}
+        type="button"
+      >
+        <ChevronLeftIcon className="size-5" />
+      </button>
+      <span
+        aria-live="polite"
+        className="flex-1 rounded border py-1 text-center text-sm"
+      >
+        {label}
+      </span>
+      <button
+        aria-label="Type suivant"
+        className="rounded bg-black p-1 text-white"
+        onClick={() => {
+          onChange(1);
+        }}
+        type="button"
+      >
+        <ChevronRightIcon className="size-5" />
+      </button>
+    </div>
+  );
+}
 
 function TeamCreatePage() {
   const [, setLocation] = useLocation(),
@@ -21,17 +64,17 @@ function TeamCreatePage() {
         (index) => (index + step + TEAM_TYPES.length) % TEAM_TYPES.length,
       );
     },
-    handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
       event.preventDefault();
       setError("");
       setIsSending(true);
 
       const formData = new FormData(event.currentTarget),
-        description = String(formData.get("description") ?? "").trim();
+        description = getFormString(formData, "description");
 
       sendJson<Team>("/api/clans", {
-        clanJoinMode: teamType?.value ?? "CLAN_OPEN",
-        clanName: String(formData.get("name") ?? "").trim(),
+        clanJoinMode: teamType.value,
+        clanName: getFormString(formData, "name"),
         ...(description === "" ? {} : { clanDescription: description }),
       })
         .then(() => {
@@ -69,35 +112,7 @@ function TeamCreatePage() {
             name="description"
           />
         </label>
-        <div className="flex items-center gap-2">
-          <span>Type :</span>
-          <button
-            aria-label="Type précédent"
-            className="rounded bg-black p-1 text-white"
-            onClick={() => {
-              changeType(-1);
-            }}
-            type="button"
-          >
-            <ChevronLeftIcon className="size-5" />
-          </button>
-          <span
-            aria-live="polite"
-            className="flex-1 rounded border py-1 text-center text-sm"
-          >
-            {teamType?.label}
-          </span>
-          <button
-            aria-label="Type suivant"
-            className="rounded bg-black p-1 text-white"
-            onClick={() => {
-              changeType(1);
-            }}
-            type="button"
-          >
-            <ChevronRightIcon className="size-5" />
-          </button>
-        </div>
+        <TeamTypeSelector label={teamType.label} onChange={changeType} />
         {error !== "" && <p className="text-sm text-red-700">{error}</p>}
         <div className="flex justify-between">
           <Link className="rounded bg-black px-4 py-1 text-white" href="/team">
