@@ -2,13 +2,13 @@ import { LogOutIcon, SettingsIcon } from "lucide-react";
 import { Redirect, useLocation } from "wouter";
 import { ApiError } from "../api/fetchJson.ts";
 import ImagePlaceholder from "../components/ImagePlaceholder.tsx";
+import ScoreSection from "../components/ScoreSection.tsx";
 import StatusMessage from "../components/StatusMessage.tsx";
 import { useFetch } from "../hooks/useFetch.ts";
-import { formatDifficulty } from "../utils/formatDifficulty.ts";
-import { formatDuration } from "../utils/formatDuration.ts";
 import type { ProfileRun } from "../types/Run.ts";
 import type { Me } from "../types/User.ts";
-import ScoreSection from "../components/ScoreSection.tsx";
+import { formatDifficulty } from "../utils/formatDifficulty.ts";
+import { formatDuration } from "../utils/formatDuration.ts";
 
 function getDurationMinutes(run: ProfileRun): number {
   if (run.endedAt === null) {
@@ -28,12 +28,11 @@ function isUnauthorized(error: Error | null): boolean {
 function ProfilePage() {
   const [, setLocation] = useLocation(),
     me = useFetch<Me>("/api/me"),
-    runs = useFetch<ProfileRun[]>("/api/me/runs");
-
-  const handleLogout = () => {
-    localStorage.removeItem("jwt_token");
-    setLocation("/login");
-  };
+    runs = useFetch<ProfileRun[]>("/api/me/runs"),
+    handleLogout = () => {
+      localStorage.removeItem("jwt_token");
+      setLocation("/login");
+    };
 
   if (isUnauthorized(me.error) || isUnauthorized(runs.error)) {
     localStorage.removeItem("jwt_token");

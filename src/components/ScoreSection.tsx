@@ -4,7 +4,6 @@ import type { RankingEntry, ScoreData } from "../types/Score.ts";
 import { formatDuration } from "../utils/formatDuration.ts";
 import StatusMessage from "./StatusMessage.tsx";
 
-
 function formatRank(position: number): string {
   if (position === 1) {
     return "1er";
@@ -13,13 +12,7 @@ function formatRank(position: number): string {
   return `${String(position)}e`;
 }
 
-function ScoreRow({
-  entry,
-  isMe,
-}: {
-  entry: RankingEntry;
-  isMe: boolean;
-}) {
+function ScoreRow({ entry, isMe }: { entry: RankingEntry; isMe: boolean }) {
   return (
     <tr className={isMe ? "bg-gray-300 font-bold" : ""}>
       <td className="border p-2">{formatRank(entry.position)}</td>
@@ -60,7 +53,11 @@ function ScoreSection() {
         label: "Total malus",
         value: formatDuration(stats.malusMinutes),
       },
-      { icon: MapIcon, label: "Chasses inscrites", value: String(stats.huntCount) },
+      {
+        icon: MapIcon,
+        label: "Chasses inscrites",
+        value: String(stats.huntCount),
+      },
       {
         icon: TargetIcon,
         label: "Précision réponse",

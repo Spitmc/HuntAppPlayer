@@ -15,39 +15,37 @@ function TeamCreatePage() {
     [error, setError] = useState(""),
     [isSending, setIsSending] = useState(false),
     [typeIndex, setTypeIndex] = useState(0),
-    teamType = TEAM_TYPES[typeIndex];
+    teamType = TEAM_TYPES[typeIndex],
+    changeType = (step: number) => {
+      setTypeIndex(
+        (index) => (index + step + TEAM_TYPES.length) % TEAM_TYPES.length,
+      );
+    },
+    handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setError("");
+      setIsSending(true);
 
-  const changeType = (step: number) => {
-    setTypeIndex(
-      (index) => (index + step + TEAM_TYPES.length) % TEAM_TYPES.length,
-    );
-  };
+      const formData = new FormData(event.currentTarget),
+        description = String(formData.get("description") ?? "").trim();
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setError("");
-    setIsSending(true);
-
-    const formData = new FormData(event.currentTarget),
-      description = String(formData.get("description") ?? "").trim();
-
-    sendJson<Team>("/api/clans", {
-      clanJoinMode: teamType?.value ?? "CLAN_OPEN",
-      clanName: String(formData.get("name") ?? "").trim(),
-      ...(description === "" ? {} : { clanDescription: description }),
-    })
-      .then(() => {
-        setLocation("/team");
+      sendJson<Team>("/api/clans", {
+        clanJoinMode: teamType?.value ?? "CLAN_OPEN",
+        clanName: String(formData.get("name") ?? "").trim(),
+        ...(description === "" ? {} : { clanDescription: description }),
       })
-      .catch((createError: unknown) => {
-        setError(
-          createError instanceof Error
-            ? createError.message
-            : "Impossible de créer l'équipe.",
-        );
-        setIsSending(false);
-      });
-  };
+        .then(() => {
+          setLocation("/team");
+        })
+        .catch((createError: unknown) => {
+          setError(
+            createError instanceof Error
+              ? createError.message
+              : "Impossible de créer l'équipe.",
+          );
+          setIsSending(false);
+        });
+    };
 
   return (
     <Dialog closeHref="/team" title="Créez votre équipe">

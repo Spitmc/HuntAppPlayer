@@ -1,9 +1,4 @@
-import {
-  ClipboardListIcon,
-  MapIcon,
-  UserIcon,
-  UsersIcon,
-} from "lucide-react";
+import { ClipboardListIcon, MapIcon, UserIcon, UsersIcon } from "lucide-react";
 import logo from "../assets/logo.png";
 import NavLink from "./NavLink.tsx";
 

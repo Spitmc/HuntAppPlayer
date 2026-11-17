@@ -20,39 +20,36 @@ function TeamChatPage({ teamId }: TeamChatPageProps) {
     [sentMessages, setSentMessages] = useState<TeamMessage[]>([]),
     me = useFetch<Me>("/api/me"),
     messages = useFetch<Collection<TeamMessage>>(`${path}/messages`),
-    team = useFetch<Team>(path);
+    team = useFetch<Team>(path),
+    handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+      const form = event.currentTarget,
+        messageContent = String(new FormData(form).get("message") ?? "").trim();
 
-    const form = event.currentTarget,
-      messageContent = String(new FormData(form).get("message") ?? "").trim();
+      if (messageContent === "") {
+        return;
+      }
 
-    if (messageContent === "") {
-      return;
-    }
-
-    setError("");
-    sendJson<TeamMessage>(`${path}/messages`, { messageContent })
-      .then((message) => {
-        setSentMessages((current) => [...current, message]);
-        form.reset();
-      })
-      .catch((sendError: unknown) => {
-        setError(
-          sendError instanceof Error
-            ? sendError.message
-            : "Impossible d'envoyer le message.",
-        );
-      });
-  };
+      setError("");
+      sendJson<TeamMessage>(`${path}/messages`, { messageContent })
+        .then((message) => {
+          setSentMessages((current) => [...current, message]);
+          form.reset();
+        })
+        .catch((sendError: unknown) => {
+          setError(
+            sendError instanceof Error
+              ? sendError.message
+              : "Impossible d'envoyer le message.",
+          );
+        });
+    };
 
   let content;
 
   if (messages.status === "loading" || me.status === "loading") {
-    content = (
-      <StatusMessage isLoading>Chargement des messages…</StatusMessage>
-    );
+    content = <StatusMessage isLoading>Chargement des messages…</StatusMessage>;
   } else if (messages.status === "error" || me.status === "error") {
     content = (
       <StatusMessage
@@ -65,12 +62,16 @@ function TeamChatPage({ teamId }: TeamChatPageProps) {
       </StatusMessage>
     );
   } else {
-    const allMessages = [...[...messages.data.member].reverse(), ...sentMessages];
+    const allMessages = [
+      ...[...messages.data.member].reverse(),
+      ...sentMessages,
+    ];
 
     content = (
       <ul className="flex flex-1 flex-col gap-3">
         {allMessages.map((message) => {
-          const isMine = message.senderId !== null && message.senderId === me.data.id;
+          const isMine =
+            message.senderId !== null && message.senderId === me.data.id;
 
           return (
             <li
@@ -99,10 +100,7 @@ function TeamChatPage({ teamId }: TeamChatPageProps) {
         <h2 className="min-w-0 flex-1 truncate font-bold">
           {team.status === "success" ? team.data.clanName : "Mon équipe"}
         </h2>
-        <Link
-          aria-label="Détails de l'équipe"
-          href={`/team/${String(teamId)}`}
-        >
+        <Link aria-label="Détails de l'équipe" href={`/team/${String(teamId)}`}>
           <InfoIcon className="size-6" />
         </Link>
         {team.status === "success" && team.data.score !== undefined && (

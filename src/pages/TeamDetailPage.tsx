@@ -19,24 +19,25 @@ function TeamDetailPage() {
     [inviteCode, setInviteCode] = useState(""),
     members = useFetch<Collection<TeamMember>>(`/api/clans/${id}/members`),
     myTeam = useFetch<MyTeam>("/api/me/clan"),
-    team = useFetch<Team>(`/api/clans/${id}`);
-
-  const runAction = (
-    path: string,
-    body: Record<string, string>,
-    fallbackMessage: string,
-  ) => {
-    setError("");
-    sendJson(path, body)
-      .then(() => {
-        setLocation("/team");
-      })
-      .catch((actionError: unknown) => {
-        setError(
-          actionError instanceof Error ? actionError.message : fallbackMessage,
-        );
-      });
-  };
+    team = useFetch<Team>(`/api/clans/${id}`),
+    runAction = (
+      path: string,
+      body: Record<string, string>,
+      fallbackMessage: string,
+    ) => {
+      setError("");
+      sendJson(path, body)
+        .then(() => {
+          setLocation("/team");
+        })
+        .catch((actionError: unknown) => {
+          setError(
+            actionError instanceof Error
+              ? actionError.message
+              : fallbackMessage,
+          );
+        });
+    };
 
   if (
     team.status === "loading" ||
