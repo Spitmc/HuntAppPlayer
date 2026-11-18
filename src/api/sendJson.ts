@@ -9,16 +9,20 @@ interface ErrorBody {
 export async function sendJson<T = void>(
   path: string,
   body: Record<string, string> = {},
+  method: "PATCH" | "POST" = "POST",
 ): Promise<T> {
   const token = localStorage.getItem("jwt_token"),
     response = await fetch(path, {
       body: JSON.stringify(body),
       headers: {
         Accept: "application/ld+json",
-        "Content-Type": "application/ld+json",
+        "Content-Type":
+          method === "PATCH"
+            ? "application/merge-patch+json"
+            : "application/ld+json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      method: "POST",
+      method,
     });
 
   if (!response.ok) {

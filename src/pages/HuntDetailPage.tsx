@@ -1,6 +1,8 @@
 import { StarIcon, TimerIcon, XIcon } from "lucide-react";
-import { Link, useParams } from "wouter";
+import { useState } from "react";
+import { Link, useLocation, useParams } from "wouter";
 import { ApiError } from "../api/fetchJson.ts";
+import { sendJson } from "../api/sendJson.ts";
 import ImagePlaceholder from "../components/ImagePlaceholder.tsx";
 import StatusMessage from "../components/StatusMessage.tsx";
 import { useFetch } from "../hooks/useFetch.ts";
@@ -12,6 +14,10 @@ interface HuntDetailContentProps {
   hunt: Hunt;
 }
 
+interface StartHuntButtonProps {
+  huntId: number;
+}
+
 function HuntNotFound() {
   return (
     <section className="flex flex-col items-center gap-4 py-10 text-center">
@@ -20,6 +26,43 @@ function HuntNotFound() {
         Retour à la liste des chasses
       </Link>
     </section>
+  );
+}
+
+function StartHuntButton({ huntId }: StartHuntButtonProps) {
+  const [, setLocation] = useLocation(),
+    [error, setError] = useState(""),
+    [isSending, setIsSending] = useState(false);
+
+  function startHunt() {
+    setIsSending(true);
+    setError("");
+    sendJson<{ id: number }>(`/api/hunts/${String(huntId)}/runs`)
+      .then((run) => {
+        setLocation(`/runs/${String(run.id)}`);
+      })
+      .catch((startError: unknown) => {
+        setIsSending(false);
+        setError(
+          startError instanceof ApiError && startError.status === 422
+            ? startError.message
+            : "Impossible de commencer la chasse.",
+        );
+      });
+  }
+
+  return (
+    <div className="mt-auto flex flex-col gap-2">
+      {error !== "" && <p className="text-sm text-red-600">{error}</p>}
+      <button
+        className="rounded-lg bg-primary px-4 py-3 text-lg disabled:opacity-50"
+        disabled={isSending}
+        onClick={startHunt}
+        type="button"
+      >
+        S'inscrire
+      </button>
+    </div>
   );
 }
 
@@ -48,12 +91,7 @@ function HuntDetailContent({ hunt }: HuntDetailContentProps) {
         </li>
       </ul>
       <p>{hunt.huntDescription}</p>
-      <button
-        className="mt-auto rounded-lg bg-primary px-4 py-3 text-lg"
-        type="button"
-      >
-        S'inscrire
-      </button>
+      <StartHuntButton huntId={hunt.id} />
     </>
   );
 }
