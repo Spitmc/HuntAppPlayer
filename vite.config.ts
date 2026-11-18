@@ -14,7 +14,7 @@ export default defineConfig({
       "/api": {
         changeOrigin: true,
         secure: false,
-        target: "http://127.0.0.1:8000",
+        target: "https://127.0.0.1:8000",
       },
     },
   },

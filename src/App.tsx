@@ -1,49 +1,50 @@
+import { lazy, Suspense } from "react";
 import { Route, Switch } from "wouter";
 import AppLayout from "./components/AppLayout.tsx";
-import HomePage from "./pages/HomePage.tsx";
-import HuntDetailPage from "./pages/HuntDetailPage.tsx";
-import HuntListPage from "./pages/HuntListPage.tsx";
-import LoginPage from "./pages/LoginPage.tsx";
-import NotFoundPage from "./pages/NotFoundPage.tsx";
-import ProfilePage from "./pages/ProfilePage.tsx";
-import RegisterPage from "./pages/RegisterPage.tsx";
-import RiddlePage from "./pages/RiddlePage.tsx";
-import RunListPage from "./pages/RunListPage.tsx";
-import TeamCreatePage from "./pages/TeamCreatePage.tsx";
-import TeamDetailPage from "./pages/TeamDetailPage.tsx";
-import TeamHomePage from "./pages/TeamHomePage.tsx";
-import TeamListPage from "./pages/TeamListPage.tsx";
-import WelcomePage from "./pages/WelcomePage.tsx";
+import StatusMessage from "./components/StatusMessage.tsx";
+
+/*
+ * We load page when she's requested, for optimize performance
+ */
+const HomePage = lazy(() => import("./pages/HomePage.tsx")),
+  HuntDetailPage = lazy(() => import("./pages/HuntDetailPage.tsx")),
+  HuntListPage = lazy(() => import("./pages/HuntListPage.tsx")),
+  LoginPage = lazy(() => import("./pages/LoginPage.tsx")),
+  NotFoundPage = lazy(() => import("./pages/NotFoundPage.tsx")),
+  ProfilePage = lazy(() => import("./pages/ProfilePage.tsx")),
+  RegisterPage = lazy(() => import("./pages/RegisterPage.tsx")),
+  RiddlePage = lazy(() => import("./pages/RiddlePage.tsx")),
+  RunListPage = lazy(() => import("./pages/RunListPage.tsx")),
+  TeamHomePage = lazy(() => import("./pages/TeamHomePage.tsx")),
+  WelcomePage = lazy(() => import("./pages/WelcomePage.tsx")),
+  PAGE_FALLBACK = <StatusMessage isLoading>Chargement…</StatusMessage>;
 
 function App() {
   return (
-    <Switch>
-      <Route component={WelcomePage} path="/" />
-      <Route component={LoginPage} path="/login" />
-      <Route component={RegisterPage} path="/register" />
-      <Route>
-        <AppLayout>
-          <Switch>
-            <Route component={HomePage} path="/home" />
-            <Route component={HuntListPage} path="/hunts" />
-            <Route component={HuntDetailPage} path="/hunts/:id" />
-            <Route component={RunListPage} path="/runs" />
-            <Route component={RiddlePage} path="/runs/:id" />
-            <Route component={TeamHomePage} path="/team" />
-            <Route path="/team/new">
-              <TeamListPage />
-              <TeamCreatePage />
-            </Route>
-            <Route path="/team/:id">
-              <TeamListPage />
-              <TeamDetailPage />
-            </Route>
-            <Route component={ProfilePage} path="/profile" />
-            <Route component={NotFoundPage} />
-          </Switch>
-        </AppLayout>
-      </Route>
-    </Switch>
+    <Suspense fallback={PAGE_FALLBACK}>
+      <Switch>
+        <Route component={WelcomePage} path="/" />
+        <Route component={LoginPage} path="/login" />
+        <Route component={RegisterPage} path="/register" />
+        <Route>
+          <AppLayout>
+            <Suspense fallback={PAGE_FALLBACK}>
+              <Switch>
+                <Route component={HomePage} path="/home" />
+                <Route component={HuntListPage} path="/hunts" />
+                <Route component={HuntDetailPage} path="/hunts/:id" />
+                <Route component={RunListPage} path="/runs" />
+                <Route component={RiddlePage} path="/runs/:id" />
+                {/* /team, /team/new and /team/:id: see TeamHomePage. */}
+                <Route component={TeamHomePage} path="/team/:id?" />
+                <Route component={ProfilePage} path="/profile" />
+                <Route component={NotFoundPage} />
+              </Switch>
+            </Suspense>
+          </AppLayout>
+        </Route>
+      </Switch>
+    </Suspense>
   );
 }
 
