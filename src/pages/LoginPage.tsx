@@ -3,46 +3,44 @@ import { Link, useLocation } from "wouter";
 import FormField from "../components/FormField.tsx";
 
 function LoginPage() {
-  const [, setLocation] = useLocation();
-  const [error, setError] = useState("");
+  const [, setLocation] = useLocation(),
+    [error, setError] = useState(""),
+    handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setError("");
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setError("");
+      const formData = new FormData(event.currentTarget),
+        userEmail = formData.get("username"),
+        password = formData.get("password");
 
-    const formData = new FormData(event.currentTarget);
-    const userEmail = formData.get("username"); 
-    const password = formData.get("password");
-
-    try {
-      const response = await fetch("/api/login_check", {
-        method: "POST",
+      fetch("/api/login_check", {
+        body: JSON.stringify({ password, userEmail }),
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userEmail, password }),
-      });
+        method: "POST",
+      })
+        .then(async (response) => {
+          if (!response.ok) {
+            setError("Identifiants incorrects.");
+            return;
+          }
 
-      if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem("jwt_token", data.token);
-        setLocation("/home");
-      } else {
-        setError("Identifiants incorrects.");
-      }
-    } catch (err) {
-      setError("Impossible de joindre le serveur d'authentification.");
-    }
-  };
+          const data = (await response.json()) as { token: string };
+
+          localStorage.setItem("jwt_token", data.token);
+          setLocation("/home");
+        })
+        .catch(() => {
+          setError("Impossible de joindre le serveur d'authentification.");
+        });
+    };
 
   return (
     <main className="flex min-h-dvh flex-col gap-6 p-4">
       <h1>Se connecter</h1>
-      
-      {error && <p className="text-red-500 text-sm font-medium">{error}</p>}
-      
-      <form
-        className="flex flex-1 flex-col gap-4"
-        onSubmit={handleSubmit}
-      >
+
+      {error && <p className="text-sm font-medium text-red-500">{error}</p>}
+
+      <form className="flex flex-1 flex-col gap-4" onSubmit={handleSubmit}>
         <FormField
           autoComplete="username"
           label="Nom d'utilisateur ou email"
