@@ -35,7 +35,7 @@ function App() {
               <TeamCreatePage />
             </Route>
             <Route path="/team/:id">
-              <TeamListPage />
+              <TeamHomePage />
               <TeamDetailPage />
             </Route>
             <Route component={ProfilePage} path="/profile" />
