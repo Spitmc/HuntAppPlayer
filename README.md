@@ -19,7 +19,9 @@ npm install
 npm run dev
 ```
 
-L'application est disponible sur http://localhost:5173.
+L'application est disponible sur https://localhost:5173.
+
+Le certificat HTTPS est auto-signé (`@vitejs/plugin-basic-ssl`) : le navigateur affiche un avertissement à la première visite, il suffit de l'accepter.
 
 En développement, les appels vers `/api` sont transmis à l'API par Vite (voir `vite.config.ts`).
 
