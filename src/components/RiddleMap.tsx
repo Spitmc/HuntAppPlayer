@@ -6,7 +6,6 @@ interface RiddleMapProps {
   label?: string;
   latitude: number;
   longitude: number;
-  radiusMeters?: number;
 }
 
 const POINT_ZOOM = 16,
@@ -42,49 +41,24 @@ function addMarker(
   marker.addTo(map);
 }
 
-// The tolerance radius, the map is zoomed so that the whole circle is visible
-function addToleranceCircle(
-  map: Leaflet.Map,
-  center: Leaflet.LatLngTuple,
-  radiusMeters?: number,
-) {
-  if (typeof radiusMeters !== "number" || radiusMeters <= 0) {
-    return;
-  }
-
-  const circle = Leaflet.circle(center, {
-    color: "#1f8f76",
-    fillColor: "#2dc19f",
-    fillOpacity: 0.25,
-    radius: radiusMeters,
-    weight: 2,
-  }).addTo(map);
-  map.fitBounds(circle.getBounds(), { maxZoom: POINT_ZOOM, padding: [20, 20] });
-}
-
 function createMap(
   container: HTMLDivElement,
-  { label, latitude, longitude, radiusMeters }: RiddleMapProps,
+  { label, latitude, longitude }: RiddleMapProps,
 ) {
   const center: Leaflet.LatLngTuple = [latitude, longitude],
     map = Leaflet.map(container).setView(center, POINT_ZOOM);
   addTileLayer(map);
   addMarker(map, center, label);
-  addToleranceCircle(map, center, radiusMeters);
 
   return map;
 }
 
 /**
- * Map of a GPS riddle: the place to reach and its tolerance radius.
- * Loaded lazily, so Leaflet is only downloaded on a GPS riddle.
+ * Map of the place the players have to reach before answering a riddle.
+ * Never used for a GPS riddle, whose place must stay hidden.
+ * Loaded lazily, so Leaflet is only downloaded when it is shown.
  */
-function RiddleMap({
-  label,
-  latitude,
-  longitude,
-  radiusMeters,
-}: RiddleMapProps) {
+function RiddleMap({ label, latitude, longitude }: RiddleMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -92,13 +66,13 @@ function RiddleMap({
       map =
         container === null
           ? null
-          : createMap(container, { label, latitude, longitude, radiusMeters });
+          : createMap(container, { label, latitude, longitude });
 
     // Needed with StrictMode, which mounts the component twice in development
     return () => {
       map?.remove();
     };
-  }, [label, latitude, longitude, radiusMeters]);
+  }, [label, latitude, longitude]);
 
   return (
     <div
