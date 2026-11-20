@@ -6,7 +6,8 @@ import StatusMessage from "./components/StatusMessage.tsx";
 /*
  * We load page when she's requested, for optimize performance
  */
-const HomePage = lazy(() => import("./pages/HomePage.tsx")),
+const FriendsPage = lazy(() => import("./pages/FriendsPage.tsx")),
+  HomePage = lazy(() => import("./pages/HomePage.tsx")),
   HuntDetailPage = lazy(() => import("./pages/HuntDetailPage.tsx")),
   HuntListPage = lazy(() => import("./pages/HuntListPage.tsx")),
   LoginPage = lazy(() => import("./pages/LoginPage.tsx")),
@@ -38,6 +39,7 @@ function App() {
                 {/* /team, /team/new and /team/:id: see TeamHomePage. */}
                 <Route component={TeamHomePage} path="/team/:id?" />
                 <Route component={ProfilePage} path="/profile" />
+                <Route component={FriendsPage} path="/friends" />
                 <Route component={NotFoundPage} />
               </Switch>
             </Suspense>
