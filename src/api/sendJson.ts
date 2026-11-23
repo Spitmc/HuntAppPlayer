@@ -6,6 +6,32 @@ interface ErrorBody {
   violations?: { message: string }[];
 }
 
+const NETWORK_ERROR_MESSAGE =
+    "Impossible de joindre le serveur. Vérifiez votre connexion.",
+  SERVER_ERROR_MESSAGE = "Une erreur est survenue. Veuillez réessayer.",
+  SESSION_EXPIRED_MESSAGE =
+    "Votre session a expiré. Veuillez vous reconnecter.";
+
+/**
+ * Message shown to the user for an API error.
+ * Only 4xx answers carry a message written for users (validation or business rule);
+ * other answers, like 5xx ones, may hold technical details and get a generic message.
+ */
+async function readErrorMessage(response: Response): Promise<string> {
+  if (response.status >= 500) {
+    return SERVER_ERROR_MESSAGE;
+  }
+
+  const error = (await response.json().catch(() => ({}))) as ErrorBody;
+
+  return (
+    error.violations?.[0]?.message ??
+    error.detail ??
+    error.description ??
+    SERVER_ERROR_MESSAGE
+  );
+}
+
 export async function sendJson<T = void>(
   path: string,
   body: Record<string, number | string> = {},
@@ -23,16 +49,19 @@ export async function sendJson<T = void>(
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       method,
+    }).catch(() => {
+      throw new Error(NETWORK_ERROR_MESSAGE);
     });
 
-  if (!response.ok) {
-    const error = (await response.json().catch(() => ({}))) as ErrorBody;
+  // A token was sent but refused: the session has expired.
+  if (response.status === 401 && token) {
+    localStorage.removeItem("jwt_token");
+    window.location.assign("/login");
+    throw new ApiError(response.status, path, SESSION_EXPIRED_MESSAGE);
+  }
 
-    throw new ApiError(
-      response.status,
-      path,
-      error.violations?.[0]?.message ?? error.detail ?? error.description,
-    );
+  if (!response.ok) {
+    throw new ApiError(response.status, path, await readErrorMessage(response));
   }
 
   if (response.status === 204) {

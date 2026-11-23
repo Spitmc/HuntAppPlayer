@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ApiError } from "../api/fetchJson.ts";
+import { errorMessage } from "../api/errorMessage.ts";
 import { sendJson } from "../api/sendJson.ts";
 
 interface ArrivalButtonProps {
@@ -24,9 +24,7 @@ function ArrivalButton({
       .catch((arrivalError: unknown) => {
         setIsSending(false);
         setError(
-          arrivalError instanceof ApiError
-            ? arrivalError.message
-            : "Impossible de valider votre arrivée.",
+          errorMessage(arrivalError, "Impossible de valider votre arrivée."),
         );
       });
   }

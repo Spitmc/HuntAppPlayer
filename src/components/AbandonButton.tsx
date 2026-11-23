@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { errorMessage } from "../api/errorMessage.ts";
 import { sendJson } from "../api/sendJson.ts";
 
 interface AbandonButtonProps {
@@ -9,16 +10,21 @@ interface AbandonButtonProps {
 function AbandonButton({ runId }: AbandonButtonProps) {
   const [, setLocation] = useLocation(),
     [error, setError] = useState(""),
-    [isConfirming, setIsConfirming] = useState(false);
+    [isConfirming, setIsConfirming] = useState(false),
+    [isSending, setIsSending] = useState(false);
 
   function abandon() {
     setError("");
+    setIsSending(true);
     sendJson(`/api/runs/${runId}/abandon`, {}, "PATCH")
       .then(() => {
         setLocation("/runs");
       })
-      .catch(() => {
-        setError("Impossible d'abandonner la chasse.");
+      .catch((abandonError: unknown) => {
+        setError(
+          errorMessage(abandonError, "Impossible d'abandonner la chasse."),
+        );
+        setIsSending(false);
       });
   }
 
@@ -42,7 +48,8 @@ function AbandonButton({ runId }: AbandonButtonProps) {
       {error !== "" && <p className="text-red-600">{error}</p>}
       <div className="flex gap-3">
         <button
-          className="rounded border px-3 py-1"
+          className="rounded border px-3 py-1 disabled:opacity-50"
+          disabled={isSending}
           onClick={() => {
             setIsConfirming(false);
           }}
@@ -51,7 +58,8 @@ function AbandonButton({ runId }: AbandonButtonProps) {
           Continuer
         </button>
         <button
-          className="rounded bg-red-600 px-3 py-1 text-white"
+          className="rounded bg-red-600 px-3 py-1 text-white disabled:opacity-50"
+          disabled={isSending}
           onClick={abandon}
           type="button"
         >

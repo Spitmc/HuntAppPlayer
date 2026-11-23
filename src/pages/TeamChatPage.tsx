@@ -1,6 +1,7 @@
 import { InfoIcon, SendIcon, TrophyIcon } from "lucide-react";
 import { type SubmitEvent, useEffect, useState } from "react";
 import { Link } from "wouter";
+import { errorMessage } from "../api/errorMessage.ts";
 import { fetchJson } from "../api/fetchJson.ts";
 import { sendJson } from "../api/sendJson.ts";
 import StatBadge from "../components/StatBadge.tsx";
@@ -123,6 +124,7 @@ function ChatMessages({ path, sentMessages }: ChatMessagesProps) {
 
 function MessageForm({ onSent, path }: MessageFormProps) {
   const [error, setError] = useState(""),
+    [isSending, setIsSending] = useState(false),
     handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
       event.preventDefault();
 
@@ -135,17 +137,18 @@ function MessageForm({ onSent, path }: MessageFormProps) {
       }
 
       setError("");
+      setIsSending(true);
       sendJson<TeamMessage>(`${path}/messages`, { messageContent })
         .then((message) => {
           onSent(message);
           form.reset();
         })
         .catch((sendError: unknown) => {
-          setError(
-            sendError instanceof Error
-              ? sendError.message
-              : "Impossible d'envoyer le message.",
-          );
+          setError(errorMessage(sendError, "Impossible d'envoyer le message."));
+        })
+        // The chat stays open: the button must work again for the next message
+        .finally(() => {
+          setIsSending(false);
         });
     };
 
@@ -167,7 +170,8 @@ function MessageForm({ onSent, path }: MessageFormProps) {
         />
         <button
           aria-label="Envoyer"
-          className="rounded bg-black p-1 text-white"
+          className="rounded bg-black p-1 text-white disabled:opacity-50"
+          disabled={isSending}
           type="submit"
         >
           <SendIcon className="size-5" />

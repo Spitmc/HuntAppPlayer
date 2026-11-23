@@ -1,36 +1,36 @@
 import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
+import { errorMessage } from "../api/errorMessage.ts";
+import { logIn } from "../api/logIn.ts";
 import FormField from "../components/FormField.tsx";
+
+// FormData.get() also returns File or null: only a text value is kept
+function readField(form: FormData, name: string) {
+  const value = form.get(name);
+
+  return typeof value === "string" ? value : "";
+}
 
 function LoginPage() {
   const [, setLocation] = useLocation(),
+    // Set by the register page when the account was created but the login failed
+    isRegistered = new URLSearchParams(useSearch()).has("registered"),
     [error, setError] = useState(""),
+    [isSending, setIsSending] = useState(false),
     handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
       event.preventDefault();
       setError("");
+      setIsSending(true);
 
-      const formData = new FormData(event.currentTarget),
-        userEmail = formData.get("username"),
-        password = formData.get("password");
+      const formData = new FormData(event.currentTarget);
 
-      fetch("/api/login_check", {
-        body: JSON.stringify({ password, userEmail }),
-        headers: { "Content-Type": "application/json" },
-        method: "POST",
-      })
-        .then(async (response) => {
-          if (!response.ok) {
-            setError("Identifiants incorrects.");
-            return;
-          }
-
-          const data = (await response.json()) as { token: string };
-
-          localStorage.setItem("jwt_token", data.token);
+      logIn(readField(formData, "username"), readField(formData, "password"))
+        .then(() => {
           setLocation("/home");
         })
-        .catch(() => {
-          setError("Impossible de joindre le serveur d'authentification.");
+        .catch((loginError: unknown) => {
+          setError(errorMessage(loginError, "Connexion impossible."));
+          setIsSending(false);
         });
     };
 
@@ -38,6 +38,11 @@ function LoginPage() {
     <main className="flex min-h-dvh flex-col gap-6 p-4">
       <h1>Se connecter</h1>
 
+      {isRegistered && error === "" && (
+        <p className="text-sm font-medium text-green-700">
+          Votre compte a été créé. Connectez-vous pour continuer.
+        </p>
+      )}
       {error && <p className="text-sm font-medium text-red-500">{error}</p>}
 
       <form className="flex flex-1 flex-col gap-4" onSubmit={handleSubmit}>
@@ -58,7 +63,8 @@ function LoginPage() {
           Pas encore de compte ? <Link href="/register">S'inscrire</Link>
         </p>
         <button
-          className="mt-auto self-center rounded bg-primary px-8 py-2"
+          className="mt-auto self-center rounded bg-primary px-8 py-2 disabled:opacity-50"
+          disabled={isSending}
           type="submit"
         >
           Valider

@@ -1,6 +1,7 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
+import { errorMessage } from "../api/errorMessage.ts";
 import { sendJson } from "../api/sendJson.ts";
 import Dialog from "../components/Dialog.tsx";
 import type { Team, TeamJoinMode } from "../types/Team.ts";
@@ -86,11 +87,7 @@ function TeamCreatePage({ onTeamChange }: TeamCreatePageProps) {
           onTeamChange();
         })
         .catch((createError: unknown) => {
-          setError(
-            createError instanceof Error
-              ? createError.message
-              : "Impossible de créer l'équipe.",
-          );
+          setError(errorMessage(createError, "Impossible de créer l'équipe."));
           setIsSending(false);
         });
     };

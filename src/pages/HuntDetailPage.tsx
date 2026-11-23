@@ -1,6 +1,7 @@
 import { StarIcon, TimerIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
+import { errorMessage } from "../api/errorMessage.ts";
 import { ApiError } from "../api/fetchJson.ts";
 import { sendJson } from "../api/sendJson.ts";
 import HuntRanking from "../components/HuntRanking.tsx";
@@ -61,9 +62,7 @@ function StartHuntButtons({ huntId }: StartHuntButtonsProps) {
       .catch((startError: unknown) => {
         setIsSending(false);
         setError(
-          startError instanceof ApiError && startError.status === 422
-            ? startError.message
-            : "Impossible de commencer la chasse.",
+          errorMessage(startError, "Impossible de commencer la chasse."),
         );
       });
   }

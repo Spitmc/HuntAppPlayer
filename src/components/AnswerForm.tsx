@@ -1,5 +1,5 @@
 import { type SubmitEvent, useState } from "react";
-import { ApiError } from "../api/fetchJson.ts";
+import { errorMessage } from "../api/errorMessage.ts";
 import { sendJson } from "../api/sendJson.ts";
 import type { AnswerResult, CurrentStep } from "../types/Step.ts";
 
@@ -12,8 +12,16 @@ interface AnswerFieldProps {
   step: CurrentStep;
 }
 
+// Without a timeout, the search can last forever and leave the button disabled
+const GEOLOCATION_TIMEOUT_MS = 15000;
+
 function readPosition(): Promise<string> {
   return new Promise((resolve, reject) => {
+    if (!("geolocation" in navigator)) {
+      reject(new Error("Votre appareil ne permet pas de vous localiser."));
+      return;
+    }
+
     navigator.geolocation.getCurrentPosition(
       (position) => {
         resolve(
@@ -21,9 +29,13 @@ function readPosition(): Promise<string> {
         );
       },
       () => {
-        reject(new Error("Impossible de récupérer votre position."));
+        reject(
+          new Error(
+            "Impossible de récupérer votre position. Vérifiez que la localisation est autorisée, puis réessayez.",
+          ),
+        );
       },
-      { enableHighAccuracy: true },
+      { enableHighAccuracy: true, timeout: GEOLOCATION_TIMEOUT_MS },
     );
   });
 }
@@ -40,6 +52,7 @@ function AnswerField({ step }: AnswerFieldProps) {
   if (step.riddleType === "RIDDLE_TYPE_MCQ") {
     return (
       <fieldset className="flex flex-col gap-2">
+        <legend className="sr-only">Choisissez une réponse</legend>
         {step.choices.map((choice) => (
           <label
             className="flex items-center gap-3 rounded-md border px-3 py-2"
@@ -98,9 +111,7 @@ function AnswerForm({ onSolved, step }: AnswerFormProps) {
       .catch((answerError: unknown) => {
         setIsSending(false);
         setMessage(
-          answerError instanceof ApiError || answerError instanceof Error
-            ? answerError.message
-            : "Impossible d'envoyer la réponse.",
+          errorMessage(answerError, "Impossible d'envoyer la réponse."),
         );
       });
   }
