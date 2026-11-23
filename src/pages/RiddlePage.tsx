@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link, useParams } from "wouter";
 import { ApiError } from "../api/fetchJson.ts";
 import AbandonButton from "../components/AbandonButton.tsx";
@@ -9,10 +9,17 @@ import StatusMessage from "../components/StatusMessage.tsx";
 import { useFetch } from "../hooks/useFetch.ts";
 import type { AnswerResult, CurrentStep } from "../types/Step.ts";
 
+// Leaflet is only downloaded when a riddle with a place to reach is shown
+const RiddleMap = lazy(() => import("../components/RiddleMap.tsx"));
+
 interface RiddleContentProps {
   onAnswered: (result: AnswerResult) => void;
   onArrived: () => void;
   runId: string;
+  step: CurrentStep;
+}
+
+interface StepMapProps {
   step: CurrentStep;
 }
 
@@ -43,6 +50,33 @@ function RunFinished({ finalScore }: RunFinishedProps) {
   );
 }
 
+// The map leads the players to the place of the riddle. A GPS riddle has none:
+// finding the place is the riddle itself, its position must stay hidden.
+function StepMap({ step }: StepMapProps) {
+  const latitude = step.location?.latitude,
+    longitude = step.location?.longitude;
+
+  if (
+    step.riddleType === "RIDDLE_TYPE_GPS" ||
+    typeof latitude !== "number" ||
+    typeof longitude !== "number"
+  ) {
+    return null;
+  }
+
+  return (
+    <Suspense
+      fallback={<div className="h-64 w-full rounded-2xl bg-gray-200" />}
+    >
+      <RiddleMap
+        label={step.location?.label}
+        latitude={latitude}
+        longitude={longitude}
+      />
+    </Suspense>
+  );
+}
+
 function RiddleContent({
   onAnswered,
   onArrived,
@@ -66,6 +100,7 @@ function RiddleContent({
           <p>{step.riddleHint}</p>
         </details>
       )}
+      <StepMap step={step} />
       {mustArrive ? (
         <ArrivalButton
           locationLabel={step.location?.label}

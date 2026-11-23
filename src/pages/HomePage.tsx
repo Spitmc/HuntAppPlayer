@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import ImagePlaceholder from "../components/ImagePlaceholder.tsx";
 
-const backOfficeUrl = "http://localhost:8000/admin";
+const backOfficeUrl = import.meta.env.VITE_BACKEND_URL;
 
 function HomePage() {
   return (

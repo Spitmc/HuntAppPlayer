@@ -3,42 +3,57 @@ import { Link, useLocation } from "wouter";
 import { sendJson } from "../api/sendJson.ts";
 import FormField from "../components/FormField.tsx";
 
+// FormData.get() also returns File or null: only a text value is kept
+function readField(form: FormData, name: string) {
+  const value = form.get(name);
+
+  return typeof value === "string" ? value : "";
+}
+
+async function logIn(userEmail: string, password: string) {
+  const { token } = await sendJson<{ token: string }>("/api/login_check", {
+    password,
+    userEmail,
+  });
+
+  localStorage.setItem("jwt_token", token);
+}
+
+// Creates the account, then logs the new user in
+async function register(form: FormData) {
+  const password = readField(form, "password"),
+    userEmail = readField(form, "email");
+
+  await sendJson("/api/register", {
+    password,
+    userEmail,
+    userFirstName: readField(form, "firstName"),
+    userLastName: readField(form, "lastName"),
+    userNickname: readField(form, "nickname"),
+  });
+
+  await logIn(userEmail, password);
+}
+
 function RegisterPage() {
-  const [, setLocation] = useLocation();
-  const [error, setError] = useState("");
+  const [, setLocation] = useLocation(),
+    [error, setError] = useState(""),
+    handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setError("");
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setError("");
-
-    const form = new FormData(event.currentTarget);
-    const userEmail = String(form.get("email"));
-    const password = String(form.get("password"));
-
-    try {
-      await sendJson("/api/register", {
-        password,
-        userEmail,
-        userFirstName: String(form.get("firstName")),
-        userLastName: String(form.get("lastName")),
-        userNickname: String(form.get("nickname")),
-      });
-
-      const { token } = await sendJson<{ token: string }>("/api/login_check", {
-        password,
-        userEmail,
-      });
-
-      localStorage.setItem("jwt_token", token);
-      setLocation("/home");
-    } catch (err) {
-      setError(
-        err instanceof Error && err.message
-          ? err.message
-          : "Inscription impossible.",
-      );
-    }
-  };
+      register(new FormData(event.currentTarget))
+        .then(() => {
+          setLocation("/home");
+        })
+        .catch((registerError: unknown) => {
+          setError(
+            registerError instanceof Error && registerError.message !== ""
+              ? registerError.message
+              : "Inscription impossible.",
+          );
+        });
+    };
 
   return (
     <main className="flex min-h-dvh flex-col gap-6 p-4">
