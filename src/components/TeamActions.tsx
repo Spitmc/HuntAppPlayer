@@ -16,6 +16,62 @@ interface TeamActionsProps {
   teamId: string;
 }
 
+interface LeaveButtonProps {
+  isLastMember: boolean;
+  isSending: boolean;
+  onConfirm: () => void;
+}
+
+// Leaving takes a second click: the last member's leave deletes the team
+function LeaveButton({ isLastMember, isSending, onConfirm }: LeaveButtonProps) {
+  const [isConfirming, setIsConfirming] = useState(false);
+
+  if (!isConfirming) {
+    return (
+      <button
+        className="rounded border border-red-700 px-3 py-1 text-sm text-red-700"
+        onClick={() => {
+          setIsConfirming(true);
+        }}
+        type="button"
+      >
+        Quitter
+      </button>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-2 text-sm">
+      <p>
+        {/* The chief can only leave when alone, and the team is then deleted */}
+        {isLastMember
+          ? "Vous êtes le dernier membre : l'équipe sera supprimée."
+          : "Quitter l'équipe ?"}
+      </p>
+      <div className="flex gap-3">
+        <button
+          className="rounded border px-3 py-1 disabled:opacity-50"
+          disabled={isSending}
+          onClick={() => {
+            setIsConfirming(false);
+          }}
+          type="button"
+        >
+          Annuler
+        </button>
+        <button
+          className="rounded bg-red-700 px-3 py-1 text-white disabled:opacity-50"
+          disabled={isSending}
+          onClick={onConfirm}
+          type="button"
+        >
+          Quitter
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function TeamActions({
   error,
   inviteCode,
@@ -60,25 +116,24 @@ function TeamActions({
       <div className="flex items-center justify-between gap-2">
         <h3>Liste des membres</h3>
         {isMember && (
-          <button
-            className="rounded border border-red-700 px-3 py-1 text-sm text-red-700 disabled:opacity-50"
-            disabled={isSending}
-            onClick={() => {
+          <LeaveButton
+            isLastMember={team.memberCount === 1}
+            isSending={isSending}
+            onConfirm={() => {
               runAction(
                 `/api/clans/${teamId}/leave`,
                 {},
                 "Impossible de quitter l'équipe.",
               );
             }}
-            type="button"
-          >
-            Quitter
-          </button>
+          />
         )}
         {!isMember && !hasOtherTeam && (
           <button
             className="rounded bg-black px-3 py-1 text-sm text-white disabled:opacity-50"
-            disabled={isFull || isSending}
+            disabled={
+              isFull || isSending || (needsCode && inviteCode.trim() === "")
+            }
             onClick={() => {
               runAction(
                 `/api/clans/${teamId}/join`,
