@@ -15,3 +15,24 @@ export interface ScoreData {
     precision: null | number;
   };
 }
+
+export interface ClanRankingEntry {
+  name: string;
+  players: number;
+  position: number;
+  score: number;
+}
+
+export interface HuntRankingEntry {
+  name: string;
+  position: number;
+  score: number;
+}
+
+export interface HuntScore {
+  clans: ClanRankingEntry[];
+  minClanPlayers: number;
+  myClan: ClanRankingEntry | null;
+  myPlayer: HuntRankingEntry | null;
+  players: HuntRankingEntry[];
+}

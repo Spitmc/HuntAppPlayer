@@ -2,6 +2,7 @@ import { LogOutIcon, SettingsIcon } from "lucide-react";
 import { Redirect, useLocation } from "wouter";
 import { ApiError } from "../api/fetchJson.ts";
 import ImagePlaceholder from "../components/ImagePlaceholder.tsx";
+import RunModeBadge from "../components/RunModeBadge.tsx";
 import ScoreSection from "../components/ScoreSection.tsx";
 import StatusMessage from "../components/StatusMessage.tsx";
 import { useFetch } from "../hooks/useFetch.ts";
@@ -106,6 +107,7 @@ function ProfilePage() {
             <ImagePlaceholder className="w-28 shrink-0 border-r" />
             <div className="flex min-w-0 flex-col p-3 text-sm">
               <h3 className="truncate text-base font-bold">{run.hunt.title}</h3>
+              <RunModeBadge isTeamRun={run.teamRun} />
               {run.endedAt !== null && (
                 <p>
                   Terminé le :{" "}

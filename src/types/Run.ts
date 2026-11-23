@@ -5,6 +5,7 @@ export interface OngoingRun {
   id: number;
   solvedCount: number;
   startedAt: string;
+  teamRun: boolean;
 }
 
 export interface ProfileRun {
@@ -18,4 +19,5 @@ export interface ProfileRun {
   };
   id: number;
   startedAt: string;
+  teamRun: boolean;
 }

@@ -35,6 +35,7 @@ function RunListPage() {
             <li key={run.id}>
               <RunCard
                 id={run.id}
+                isTeamRun={run.teamRun}
                 nextRiddlePosition={run.solvedCount + 1}
                 solvedCount={run.solvedCount}
                 title={run.hunt.title}
