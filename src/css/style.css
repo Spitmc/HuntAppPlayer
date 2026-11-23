@@ -5,4 +5,20 @@
   --color-primary-dark: #1f8f76;
   --color-secondary: #b28158;
   --color-accent: #f0d3b1;
+  --color-ink: #6b4a2f;
+}
+
+@layer base {
+  body {
+    color: var(--color-ink);
+    background-color: color-mix(in srgb, var(--color-accent) 25%, white);
+
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+  }
 }

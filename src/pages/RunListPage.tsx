@@ -21,16 +21,21 @@ function RunListPage() {
 
   return (
     <>
-      <h1>Mes chasses</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-ink">
+        Mes chasses
+      </h1>
       {runs.data.length === 0 ? (
-        <section className="flex flex-col items-center gap-4 py-10 text-center">
-          <p>Aucune chasse en cours.</p>
-          <Link className="rounded-lg bg-primary px-4 py-2" href="/hunts">
+        <section className="flex flex-col items-center gap-4 rounded-2xl border border-secondary/20 bg-white px-6 py-10 text-center shadow-sm">
+          <p className="text-sm text-ink/75">Aucune chasse en cours.</p>
+          <Link
+            className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition-transform active:scale-[0.98]"
+            href="/hunts"
+          >
             Trouver une chasse
           </Link>
         </section>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-3.5">
           {runs.data.map((run) => (
             <li key={run.id}>
               <RunCard

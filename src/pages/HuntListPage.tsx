@@ -35,7 +35,7 @@ function HuntPageContent({
 
   return (
     <>
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-3.5">
         {hunts.map((hunt) => (
           <li key={hunt.id}>
             <HuntCard
@@ -50,7 +50,7 @@ function HuntPageContent({
       </ul>
       {isLast && nextPage !== "" && (
         <button
-          className="self-center rounded-lg border border-primary px-4 py-2"
+          className="mt-2 w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white shadow-sm transition-transform active:scale-[0.98] active:bg-primary-dark"
           onClick={() => {
             onLoadMore(nextPage);
           }}
@@ -98,7 +98,9 @@ function HuntListPage() {
 
   return (
     <>
-      <h1>Liste des chasses</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-ink">
+        Liste des chasses
+      </h1>
       {pagePaths.map((path, index) => (
         <HuntPage
           isFirst={index === 0}
