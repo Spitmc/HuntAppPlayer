@@ -3,10 +3,12 @@ import { useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { ApiError } from "../api/fetchJson.ts";
 import { sendJson } from "../api/sendJson.ts";
+import HuntRanking from "../components/HuntRanking.tsx";
 import ImagePlaceholder from "../components/ImagePlaceholder.tsx";
 import StatusMessage from "../components/StatusMessage.tsx";
 import { useFetch } from "../hooks/useFetch.ts";
 import type { Hunt } from "../types/Hunt.ts";
+import type { MyTeam } from "../types/Team.ts";
 import { formatDifficulty } from "../utils/formatDifficulty.ts";
 import { formatDuration } from "../utils/formatDuration.ts";
 
@@ -14,9 +16,11 @@ interface HuntDetailContentProps {
   hunt: Hunt;
 }
 
-interface StartHuntButtonProps {
+interface StartHuntButtonsProps {
   huntId: number;
 }
+
+type RunMode = "solo" | "team";
 
 function HuntNotFound() {
   return (
@@ -29,15 +33,17 @@ function HuntNotFound() {
   );
 }
 
-function StartHuntButton({ huntId }: StartHuntButtonProps) {
+function StartHuntButtons({ huntId }: StartHuntButtonsProps) {
   const [, setLocation] = useLocation(),
     [error, setError] = useState(""),
-    [isSending, setIsSending] = useState(false);
+    [isSending, setIsSending] = useState(false),
+    myTeam = useFetch<MyTeam>("/api/me/clan"),
+    hasTeam = myTeam.status === "success" && myTeam.data.clanId !== null;
 
-  function startHunt() {
+  function startHunt(mode: RunMode) {
     setIsSending(true);
     setError("");
-    sendJson<{ id: number }>(`/api/hunts/${String(huntId)}/runs`)
+    sendJson<{ id: number }>(`/api/hunts/${String(huntId)}/runs?mode=${mode}`)
       .then((run) => {
         setLocation(`/runs/${String(run.id)}`);
       })
@@ -57,11 +63,34 @@ function StartHuntButton({ huntId }: StartHuntButtonProps) {
       <button
         className="rounded-lg bg-primary px-4 py-3 text-lg disabled:opacity-50"
         disabled={isSending}
-        onClick={startHunt}
+        onClick={() => {
+          startHunt("solo");
+        }}
         type="button"
       >
-        S'inscrire
+        Jouer en solo
       </button>
+      <button
+        className="rounded-lg border-2 px-4 py-3 text-lg disabled:opacity-50"
+        disabled={isSending || !hasTeam}
+        onClick={() => {
+          startHunt("team");
+        }}
+        type="button"
+      >
+        Jouer en équipe
+      </button>
+      {myTeam.status === "success" && !hasTeam && (
+        <p className="text-center text-sm">
+          Rejoignez une <Link href="/team">équipe</Link> pour jouer en équipe.
+        </p>
+      )}
+      {hasTeam && (
+        <p className="text-center text-xs">
+          En équipe, votre score compte dans la moyenne de votre équipe. En
+          solo, il ne compte que pour vous.
+        </p>
+      )}
     </div>
   );
 }
@@ -91,7 +120,8 @@ function HuntDetailContent({ hunt }: HuntDetailContentProps) {
         </li>
       </ul>
       <p>{hunt.huntDescription}</p>
-      <StartHuntButton huntId={hunt.id} />
+      <HuntRanking huntId={hunt.id} />
+      <StartHuntButtons huntId={hunt.id} />
     </>
   );
 }
