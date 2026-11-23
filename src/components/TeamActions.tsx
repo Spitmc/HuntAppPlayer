@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useLocation } from "wouter";
 import { sendJson } from "../api/sendJson.ts";
 import type { Team } from "../types/Team.ts";
@@ -25,6 +26,7 @@ function TeamActions({
   teamId,
 }: TeamActionsProps) {
   const [, setLocation] = useLocation(),
+    [isSending, setIsSending] = useState(false),
     hasOtherTeam = myClanId !== null && myClanId !== team.id,
     isFull = team.memberCount >= MAX_TEAM_MEMBERS,
     isMember = myClanId === team.id,
@@ -35,6 +37,7 @@ function TeamActions({
       fallbackMessage: string,
     ) => {
       setError("");
+      setIsSending(true);
       sendJson(path, body)
         .then(() => {
           setLocation("/team");
@@ -46,6 +49,7 @@ function TeamActions({
               ? actionError.message
               : fallbackMessage,
           );
+          setIsSending(false);
         });
     };
 
@@ -60,7 +64,8 @@ function TeamActions({
         <h3>Liste des membres</h3>
         {isMember && (
           <button
-            className="rounded border border-red-700 px-3 py-1 text-sm text-red-700"
+            className="rounded border border-red-700 px-3 py-1 text-sm text-red-700 disabled:opacity-50"
+            disabled={isSending}
             onClick={() => {
               runAction(
                 `/api/clans/${teamId}/leave`,
@@ -76,7 +81,7 @@ function TeamActions({
         {!isMember && !hasOtherTeam && (
           <button
             className="rounded bg-black px-3 py-1 text-sm text-white disabled:opacity-50"
-            disabled={isFull}
+            disabled={isFull || isSending}
             onClick={() => {
               runAction(
                 `/api/clans/${teamId}/join`,

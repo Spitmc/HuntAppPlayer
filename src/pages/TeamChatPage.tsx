@@ -123,6 +123,7 @@ function ChatMessages({ path, sentMessages }: ChatMessagesProps) {
 
 function MessageForm({ onSent, path }: MessageFormProps) {
   const [error, setError] = useState(""),
+    [isSending, setIsSending] = useState(false),
     handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
       event.preventDefault();
 
@@ -135,6 +136,7 @@ function MessageForm({ onSent, path }: MessageFormProps) {
       }
 
       setError("");
+      setIsSending(true);
       sendJson<TeamMessage>(`${path}/messages`, { messageContent })
         .then((message) => {
           onSent(message);
@@ -146,6 +148,10 @@ function MessageForm({ onSent, path }: MessageFormProps) {
               ? sendError.message
               : "Impossible d'envoyer le message.",
           );
+        })
+        // The chat stays open: the button must work again for the next message
+        .finally(() => {
+          setIsSending(false);
         });
     };
 
@@ -167,7 +173,8 @@ function MessageForm({ onSent, path }: MessageFormProps) {
         />
         <button
           aria-label="Envoyer"
-          className="rounded bg-black p-1 text-white"
+          className="rounded bg-black p-1 text-white disabled:opacity-50"
+          disabled={isSending}
           type="submit"
         >
           <SendIcon className="size-5" />

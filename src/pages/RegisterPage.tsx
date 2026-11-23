@@ -14,9 +14,11 @@ function readField(form: FormData, name: string) {
 function RegisterPage() {
   const [, setLocation] = useLocation(),
     [error, setError] = useState(""),
+    [isSending, setIsSending] = useState(false),
     handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
       event.preventDefault();
       setError("");
+      setIsSending(true);
 
       const form = new FormData(event.currentTarget),
         password = readField(form, "password"),
@@ -46,6 +48,7 @@ function RegisterPage() {
               ? registerError.message
               : "Inscription impossible.",
           );
+          setIsSending(false);
         },
       );
     };
@@ -93,7 +96,8 @@ function RegisterPage() {
           Déjà un compte ? <Link href="/login">Se connecter</Link>
         </p>
         <button
-          className="mt-auto self-center rounded bg-primary px-8 py-2"
+          className="mt-auto self-center rounded bg-primary px-8 py-2 disabled:opacity-50"
+          disabled={isSending}
           type="submit"
         >
           Valider
