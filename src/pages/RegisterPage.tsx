@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
+import { errorMessage } from "../api/errorMessage.ts";
 import { logIn } from "../api/logIn.ts";
 import { sendJson } from "../api/sendJson.ts";
 import FormField from "../components/FormField.tsx";
@@ -43,11 +44,7 @@ function RegisterPage() {
             },
           ),
         (registerError: unknown) => {
-          setError(
-            registerError instanceof Error && registerError.message !== ""
-              ? registerError.message
-              : "Inscription impossible.",
-          );
+          setError(errorMessage(registerError, "Inscription impossible."));
           setIsSending(false);
         },
       );

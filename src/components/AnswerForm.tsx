@@ -1,5 +1,5 @@
 import { type SubmitEvent, useState } from "react";
-import { ApiError } from "../api/fetchJson.ts";
+import { errorMessage } from "../api/errorMessage.ts";
 import { sendJson } from "../api/sendJson.ts";
 import type { AnswerResult, CurrentStep } from "../types/Step.ts";
 
@@ -110,9 +110,7 @@ function AnswerForm({ onSolved, step }: AnswerFormProps) {
       .catch((answerError: unknown) => {
         setIsSending(false);
         setMessage(
-          answerError instanceof ApiError || answerError instanceof Error
-            ? answerError.message
-            : "Impossible d'envoyer la réponse.",
+          errorMessage(answerError, "Impossible d'envoyer la réponse."),
         );
       });
   }

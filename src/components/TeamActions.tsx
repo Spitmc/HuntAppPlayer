@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { errorMessage } from "../api/errorMessage.ts";
 import { sendJson } from "../api/sendJson.ts";
 import type { Team } from "../types/Team.ts";
 import { MAX_TEAM_MEMBERS } from "../utils/teamLimits.ts";
@@ -44,11 +45,7 @@ function TeamActions({
           onTeamChange();
         })
         .catch((actionError: unknown) => {
-          setError(
-            actionError instanceof Error
-              ? actionError.message
-              : fallbackMessage,
-          );
+          setError(errorMessage(actionError, fallbackMessage));
           setIsSending(false);
         });
     };

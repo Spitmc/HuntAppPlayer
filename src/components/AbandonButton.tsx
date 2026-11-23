@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { errorMessage } from "../api/errorMessage.ts";
 import { sendJson } from "../api/sendJson.ts";
 
 interface AbandonButtonProps {
@@ -19,8 +20,10 @@ function AbandonButton({ runId }: AbandonButtonProps) {
       .then(() => {
         setLocation("/runs");
       })
-      .catch(() => {
-        setError("Impossible d'abandonner la chasse.");
+      .catch((abandonError: unknown) => {
+        setError(
+          errorMessage(abandonError, "Impossible d'abandonner la chasse."),
+        );
         setIsSending(false);
       });
   }

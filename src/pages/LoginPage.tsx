@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
+import { errorMessage } from "../api/errorMessage.ts";
 import { logIn } from "../api/logIn.ts";
 import FormField from "../components/FormField.tsx";
 
@@ -28,11 +29,7 @@ function LoginPage() {
           setLocation("/home");
         })
         .catch((loginError: unknown) => {
-          setError(
-            loginError instanceof Error
-              ? loginError.message
-              : "Connexion impossible.",
-          );
+          setError(errorMessage(loginError, "Connexion impossible."));
           setIsSending(false);
         });
     };

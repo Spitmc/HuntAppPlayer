@@ -1,6 +1,7 @@
 import { InfoIcon, SendIcon, TrophyIcon } from "lucide-react";
 import { type SubmitEvent, useEffect, useState } from "react";
 import { Link } from "wouter";
+import { errorMessage } from "../api/errorMessage.ts";
 import { fetchJson } from "../api/fetchJson.ts";
 import { sendJson } from "../api/sendJson.ts";
 import StatBadge from "../components/StatBadge.tsx";
@@ -143,11 +144,7 @@ function MessageForm({ onSent, path }: MessageFormProps) {
           form.reset();
         })
         .catch((sendError: unknown) => {
-          setError(
-            sendError instanceof Error
-              ? sendError.message
-              : "Impossible d'envoyer le message.",
-          );
+          setError(errorMessage(sendError, "Impossible d'envoyer le message."));
         })
         // The chat stays open: the button must work again for the next message
         .finally(() => {
