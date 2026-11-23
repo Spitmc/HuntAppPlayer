@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
+import { logIn } from "../api/logIn.ts";
 import { sendJson } from "../api/sendJson.ts";
 import FormField from "../components/FormField.tsx";
 
@@ -10,31 +11,6 @@ function readField(form: FormData, name: string) {
   return typeof value === "string" ? value : "";
 }
 
-async function logIn(userEmail: string, password: string) {
-  const { token } = await sendJson<{ token: string }>("/api/login_check", {
-    password,
-    userEmail,
-  });
-
-  localStorage.setItem("jwt_token", token);
-}
-
-// Creates the account, then logs the new user in
-async function register(form: FormData) {
-  const password = readField(form, "password"),
-    userEmail = readField(form, "email");
-
-  await sendJson("/api/register", {
-    password,
-    userEmail,
-    userFirstName: readField(form, "firstName"),
-    userLastName: readField(form, "lastName"),
-    userNickname: readField(form, "nickname"),
-  });
-
-  await logIn(userEmail, password);
-}
-
 function RegisterPage() {
   const [, setLocation] = useLocation(),
     [error, setError] = useState(""),
@@ -42,17 +18,36 @@ function RegisterPage() {
       event.preventDefault();
       setError("");
 
-      register(new FormData(event.currentTarget))
-        .then(() => {
-          setLocation("/home");
-        })
-        .catch((registerError: unknown) => {
+      const form = new FormData(event.currentTarget),
+        password = readField(form, "password"),
+        userEmail = readField(form, "email");
+
+      sendJson("/api/register", {
+        password,
+        userEmail,
+        userFirstName: readField(form, "firstName"),
+        userLastName: readField(form, "lastName"),
+        userNickname: readField(form, "nickname"),
+      }).then(
+        // The account exists from here: if the login fails, the user must
+        // log in by hand rather than register again.
+        () =>
+          logIn(userEmail, password).then(
+            () => {
+              setLocation("/home");
+            },
+            () => {
+              setLocation("/login?registered=1");
+            },
+          ),
+        (registerError: unknown) => {
           setError(
             registerError instanceof Error && registerError.message !== ""
               ? registerError.message
               : "Inscription impossible.",
           );
-        });
+        },
+      );
     };
 
   return (
