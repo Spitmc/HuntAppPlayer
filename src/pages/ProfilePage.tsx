@@ -81,12 +81,12 @@ function ProfilePage() {
           >
             Amis
           </Link>
-          <button
-            className="flex-1 rounded-lg bg-black py-1 text-white"
-            type="button"
+          <Link
+            className="flex-1 rounded-lg bg-black py-1 text-center text-white"
+            href="/messages"
           >
             Messages
-          </button>
+          </Link>
         </div>
         <button
           className="flex items-center justify-center gap-1 rounded-lg border border-red-700 py-1 text-red-700"
