@@ -12,8 +12,16 @@ interface AnswerFieldProps {
   step: CurrentStep;
 }
 
+// Without a timeout, the search can last forever and leave the button disabled
+const GEOLOCATION_TIMEOUT_MS = 15000;
+
 function readPosition(): Promise<string> {
   return new Promise((resolve, reject) => {
+    if (!("geolocation" in navigator)) {
+      reject(new Error("Votre appareil ne permet pas de vous localiser."));
+      return;
+    }
+
     navigator.geolocation.getCurrentPosition(
       (position) => {
         resolve(
@@ -21,9 +29,13 @@ function readPosition(): Promise<string> {
         );
       },
       () => {
-        reject(new Error("Impossible de récupérer votre position."));
+        reject(
+          new Error(
+            "Impossible de récupérer votre position. Vérifiez que la localisation est autorisée, puis réessayez.",
+          ),
+        );
       },
-      { enableHighAccuracy: true },
+      { enableHighAccuracy: true, timeout: GEOLOCATION_TIMEOUT_MS },
     );
   });
 }
