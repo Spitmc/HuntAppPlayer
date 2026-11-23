@@ -1,6 +1,7 @@
 import FriendActionButton from "../components/FriendActionButton.tsx";
+import FriendSearch from "../components/FriendSearch.tsx";
 import StatusMessage from "../components/StatusMessage.tsx";
-import { useFetch } from "../hooks/useFetch.ts";
+import { type FetchResult, useFetch } from "../hooks/useFetch.ts";
 import type { Friend, FriendRequest, FriendRequests } from "../types/Friend.ts";
 
 interface FriendListProps {
@@ -105,21 +106,20 @@ function SentRequests({ onChange, requests }: RequestListProps) {
   );
 }
 
-function FriendsPage() {
-  const friends = useFetch<Friend[]>("/api/me/friends"),
-    requests = useFetch<FriendRequests>("/api/me/friend_requests"),
-    refresh = () => {
-      friends.retry();
-      requests.retry();
-    };
+interface FriendSectionsProps {
+  friends: FetchResult<Friend[]>;
+  onChange: () => void;
+  requests: FetchResult<FriendRequests>;
+}
 
+function FriendSections({ friends, onChange, requests }: FriendSectionsProps) {
   if (friends.status === "loading" || requests.status === "loading") {
     return <StatusMessage isLoading>Chargement des amis…</StatusMessage>;
   }
 
   if (friends.status === "error" || requests.status === "error") {
     return (
-      <StatusMessage onRetry={refresh}>
+      <StatusMessage onRetry={onChange}>
         Impossible de charger vos amis.
       </StatusMessage>
     );
@@ -127,11 +127,36 @@ function FriendsPage() {
 
   return (
     <>
-      <h1 className="text-2xl">Amis</h1>
-      <ReceivedRequests onChange={refresh} requests={requests.data.received} />
+      <ReceivedRequests onChange={onChange} requests={requests.data.received} />
       <h2 className="text-xl">Mes amis ({friends.data.length})</h2>
-      <FriendList friends={friends.data} onChange={refresh} />
-      <SentRequests onChange={refresh} requests={requests.data.sent} />
+      <FriendList friends={friends.data} onChange={onChange} />
+      <SentRequests onChange={onChange} requests={requests.data.sent} />
+    </>
+  );
+}
+
+function FriendsPage() {
+  const friends = useFetch<Friend[]>("/api/me/friends"),
+    requests = useFetch<FriendRequests>("/api/me/friend_requests"),
+    refresh = () => {
+      friends.retry();
+      requests.retry();
+    },
+    knownIds = [
+      ...(friends.data ?? []).map((friendship) => friendship.friend.id),
+      ...(requests.data?.received ?? []).map((request) => request.user.id),
+      ...(requests.data?.sent ?? []).map((request) => request.user.id),
+    ];
+
+  return (
+    <>
+      <h1 className="text-2xl">Amis</h1>
+      <FriendSearch hiddenIds={knownIds} onAdded={refresh} />
+      <FriendSections
+        friends={friends}
+        onChange={refresh}
+        requests={requests}
+      />
     </>
   );
 }
