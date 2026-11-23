@@ -17,20 +17,14 @@ interface HuntPageContentProps extends Omit<HuntPageProps, "path"> {
   collection: Collection<Hunt>;
 }
 
-/**
- * Only published hunts are shown.
- */
-function isPublished(hunt: Hunt): boolean {
-  return hunt.huntStatus === "HUNT_PUBLISHED";
-}
-
 function HuntPageContent({
   collection,
   isFirst,
   isLast,
   onLoadMore,
 }: HuntPageContentProps) {
-  const hunts = collection.member.filter(isPublished),
+  // Only published hunts are requested from the API.
+  const hunts = collection.member,
     nextPage = collection.view?.next ?? "";
 
   if (isFirst && hunts.length === 0 && nextPage === "") {
@@ -98,7 +92,9 @@ function HuntPage({ isFirst, isLast, onLoadMore, path }: HuntPageProps) {
 }
 
 function HuntListPage() {
-  const [pagePaths, setPagePaths] = useState(["/api/hunts"]);
+  const [pagePaths, setPagePaths] = useState([
+    "/api/hunts?huntStatus=HUNT_PUBLISHED",
+  ]);
 
   return (
     <>
