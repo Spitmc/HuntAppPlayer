@@ -12,6 +12,19 @@ function readField(form: FormData, name: string) {
   return typeof value === "string" ? value : "";
 }
 
+function createAccount(form: FormData) {
+  // An old token must not be sent: a refused one would look like an expired session.
+  localStorage.removeItem("jwt_token");
+
+  return sendJson("/api/register", {
+    password: readField(form, "password"),
+    userEmail: readField(form, "email"),
+    userFirstName: readField(form, "firstName"),
+    userLastName: readField(form, "lastName"),
+    userNickname: readField(form, "nickname"),
+  });
+}
+
 function RegisterPage() {
   const [, setLocation] = useLocation(),
     [error, setError] = useState(""),
@@ -25,13 +38,7 @@ function RegisterPage() {
         password = readField(form, "password"),
         userEmail = readField(form, "email");
 
-      sendJson("/api/register", {
-        password,
-        userEmail,
-        userFirstName: readField(form, "firstName"),
-        userLastName: readField(form, "lastName"),
-        userNickname: readField(form, "nickname"),
-      }).then(
+      createAccount(form).then(
         // The account exists from here: if the login fails, the user must
         // log in by hand rather than register again.
         () =>
