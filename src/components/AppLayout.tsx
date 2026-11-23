@@ -12,12 +12,18 @@ function AppLayout({ children }: AppLayoutProps) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <a className="sr-only focus:not-sr-only" href="#main-content">
+    <div className="flex min-h-dvh flex-col bg-accent/25 text-ink">
+      <a
+        className="sr-only rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white shadow focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
+        href="#main-content"
+      >
         Aller au contenu
       </a>
       <MainNav />
-      <main className="flex flex-1 flex-col gap-4 px-4 py-6" id="main-content">
+      <main
+        className="flex flex-1 flex-col gap-4 px-4 py-5 pb-8"
+        id="main-content"
+      >
         {children}
       </main>
     </div>
