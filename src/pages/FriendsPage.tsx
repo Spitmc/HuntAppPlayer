@@ -1,3 +1,4 @@
+import { Link } from "wouter";
 import FriendActionButton from "../components/FriendActionButton.tsx";
 import FriendSearch from "../components/FriendSearch.tsx";
 import StatusMessage from "../components/StatusMessage.tsx";
@@ -21,9 +22,15 @@ function FriendList({ friends, onChange }: FriendListProps) {
           className="flex items-center justify-between gap-2 p-3"
           key={friendship.id}
         >
-          <span className="truncate font-bold">
+          <span className="flex-1 truncate font-bold">
             {friendship.friend.nickname}
           </span>
+          <Link
+            className="rounded-lg border border-primary px-3 py-1 text-sm"
+            href={`/messages/${String(friendship.friend.id)}`}
+          >
+            Écrire
+          </Link>
           <FriendActionButton
             method="DELETE"
             onDone={onChange}
