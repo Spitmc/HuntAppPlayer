@@ -1,8 +1,10 @@
 import { Link } from "wouter";
 import ImagePlaceholder from "./ImagePlaceholder.tsx";
+import RunModeBadge from "./RunModeBadge.tsx";
 
 interface RunCardProps {
   id: number;
+  isTeamRun: boolean;
   nextRiddlePosition: number;
   solvedCount: number;
   title: string;
@@ -14,6 +16,7 @@ interface RunCardProps {
  */
 function RunCard({
   id,
+  isTeamRun,
   nextRiddlePosition,
   solvedCount,
   title,
@@ -24,6 +27,7 @@ function RunCard({
       <ImagePlaceholder className="h-16 w-16 shrink-0" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h2 className="font-bold">{title}</h2>
+        <RunModeBadge isTeamRun={isTeamRun} />
         <p className="text-sm">
           {solvedCount}/{totalCount} énigmes
         </p>
