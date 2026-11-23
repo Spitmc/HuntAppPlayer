@@ -1,5 +1,5 @@
 import { LogOutIcon, SettingsIcon } from "lucide-react";
-import { Redirect, useLocation } from "wouter";
+import { Link, Redirect, useLocation } from "wouter";
 import { ApiError } from "../api/fetchJson.ts";
 import ImagePlaceholder from "../components/ImagePlaceholder.tsx";
 import RunModeBadge from "../components/RunModeBadge.tsx";
@@ -75,18 +75,18 @@ function ProfilePage() {
           {me.data.lastName} {me.data.firstName}
         </p>
         <div className="flex gap-4">
-          <button
-            className="flex-1 rounded-lg bg-black py-1 text-white"
-            type="button"
+          <Link
+            className="flex-1 rounded-lg bg-black py-1 text-center text-white"
+            href="/friends"
           >
             Amis
-          </button>
-          <button
-            className="flex-1 rounded-lg bg-black py-1 text-white"
-            type="button"
+          </Link>
+          <Link
+            className="flex-1 rounded-lg bg-black py-1 text-center text-white"
+            href="/messages"
           >
             Messages
-          </button>
+          </Link>
         </div>
         <button
           className="flex items-center justify-center gap-1 rounded-lg border border-red-700 py-1 text-red-700"
