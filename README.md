@@ -1,17 +1,51 @@
-# Chasse au trésor — application participants
+# Chasses au trésor : front
 
-Application React des participants aux chasses au trésor de l'IUT (SAÉ 5.Real.01).
-Elle consomme l'API Symfony du dépôt `sae5-01-back`.
+Application React des participants aux chasses au trésor de l'IUT de Reims (SAÉ 5.Real.01). Elle utilise l'API Symfony du dépôt [sae5-01-back](https://iut-info.univ-reims.fr/gitlab/re0055/sae5-01-back).
+
+## Groupe
+
+| Nom | Login |
+| --- | --- |
+| Valentin Gerbaux | gerb0023 |
+| Antoine Guyot | guyo0082 |
+| Sacha Marko | mark0010 |
+| Noa Re | re0055 |
+| Ilan Rigolio | rigo0023 |
+| Lucas Vigne | vign0057 |
+
+## Technologies
+
+React 19, TypeScript, Vite 8, Tailwind CSS 4, Wouter pour la navigation et Leaflet pour les cartes.
 
 ## Prérequis
 
-- L'API (`sae5-01-back`) lancée sur `https://127.0.0.1:8000`
+- Node.js 22.13 ou plus récent dans la version 22, ou Node.js 24 et plus
+- Le back lancé, avec ses fixtures : suivre d'abord le README de `sae5-01-back`
 
 ## Installation
 
 ```bash
-npm install
+git clone https://iut-info.univ-reims.fr/gitlab/re0055/sae5-01-front.git
+cd sae5-01-front
+npm ci
 ```
+
+## Configuration
+
+Par défaut, l'application cherche le back sur `https://127.0.0.1:8000`. Si `composer start` affiche une adresse en HTTP, créez un fichier `.env.development.local` (ignoré par Git) :
+
+```bash
+echo 'VITE_BACKEND_URL=http://127.0.0.1:8000' > .env.development.local
+```
+
+`VITE_BACKEND_URL` est la seule variable utilisée. Sa valeur est envoyée au navigateur, il ne faut donc pas y mettre de secret.
+
+| Commande | Fichier lu | Valeur par défaut |
+| --- | --- | --- |
+| `npm run dev` | `.env.development` | `https://127.0.0.1:8000` |
+| `npm run build` | `.env.production` | Vide, la compilation s'arrête tant qu'elle n'est pas renseignée |
+
+Pour compiler : `VITE_BACKEND_URL=<adresse du back> npm run build`, ou renseigner `.env.production.local`.
 
 ## Lancement
 
@@ -19,29 +53,42 @@ npm install
 npm run dev
 ```
 
-L'application est disponible sur http://localhost:5173.
+Ouvrez l'adresse affichée par Vite, sur le port 5173. En développement, Vite transmet les appels vers `/api` au back.
 
-En développement, les appels vers `/api` sont transmis à l'API par Vite (voir `vite.config.ts`).
+Pour se connecter : `player@example.com`, mot de passe `password`. Les autres comptes sont dans le README du back.
 
 ## Scripts
 
-| Commande        | Rôle                                          |
-| --------------- | --------------------------------------------- |
-| `npm run dev`   | Serveur de développement                      |
-| `npm run build` | Vérification des types et build de production |
-| `npm run lint`  | Vérification du code (ESLint et Stylelint)    |
-| `npm run fix`   | Correction automatique du code                |
+| Commande | Utilisation |
+| --- | --- |
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Vérification des types et compilation |
+| `npm run preview` | Aperçu de la version compilée |
+| `npm run lint` | ESLint et Stylelint |
+| `npm run fix` | Correction automatique |
 
-## Pages disponibles
+## Pages
 
-| Route                 | Page                       | Données  |
-| --------------------- | -------------------------- | -------- |
-| `/`                   | Accueil public             | —        |
-| `/login`, `/register` | Connexion, inscription     | Maquette |
-| `/home`               | Accueil connecté           | Maquette |
-| `/hunts`              | Liste des chasses          | API      |
-| `/hunts/:id`          | Détail d'une chasse        | API      |
-| `/runs`               | Mes chasses                | Maquette |
-| `/runs/:id`           | Énigme en cours            | Maquette |
-| `/score`              | Classement et statistiques | Maquette |
-| `/profile`            | Profil                     | Maquette |
+| Route | Page |
+| --- | --- |
+| `/` | Accueil public |
+| `/login`, `/register` | Connexion et inscription |
+| `/home` | Accueil connecté |
+| `/hunts`, `/hunts/:id` | Liste et détail des chasses |
+| `/runs` | Mes chasses |
+| `/runs/:id` | Énigme en cours, avec sa carte |
+| `/team`, `/team/new`, `/team/:id` | Liste, création et détail des équipes (clans dans l'API) |
+| `/profile` | Profil, classement et statistiques |
+
+## Tester les fonctionnalités
+
+1. Se connecter avec `player@example.com`.
+2. Dans `/hunts`, ouvrir une chasse et cliquer sur « S'inscrire ».
+3. Si l'énigme a un lieu, cliquer sur « Je suis arrivé », puis répondre. Pour une énigme de texte, la réponse est dans la colonne `expected_answer` de la table `riddle` (Adminer, voir le README du back).
+4. Donner une mauvaise réponse : l'énigme suivante reste inaccessible.
+5. Consulter le classement et les statistiques dans `/profile`.
+6. Ouvrir `/team` pour voir son équipe.
+
+## En cas de problème
+
+Si la connexion échoue avec une erreur 502, le back n'est pas lancé ou `VITE_BACKEND_URL` n'a pas le bon protocole (`http` ou `https`). Redémarrez `npm run dev` après une modification de cette variable.
