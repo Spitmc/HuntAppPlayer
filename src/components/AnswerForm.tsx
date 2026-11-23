@@ -52,6 +52,7 @@ function AnswerField({ step }: AnswerFieldProps) {
   if (step.riddleType === "RIDDLE_TYPE_MCQ") {
     return (
       <fieldset className="flex flex-col gap-2">
+        <legend className="sr-only">Choisissez une réponse</legend>
         {step.choices.map((choice) => (
           <label
             className="flex items-center gap-3 rounded-md border px-3 py-2"
