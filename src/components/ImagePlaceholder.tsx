@@ -1,18 +1,20 @@
+import { ImageIcon } from "lucide-react";
+
 interface ImagePlaceholderProps {
   className?: string;
 }
 
 /**
- * Grey block shown instead of an image until API provides real images.
- * Its size is set by the parent with className (ex: "h-20 w-20").
+ * Placeholder shown instead of an image until API provides real images.
+ * Its size is set by the parent with className (ex: "size-20").
  */
-
 function ImagePlaceholder({ className = "" }: ImagePlaceholderProps) {
   return (
     <div
-      className={`flex items-center justify-center bg-gray-200 text-sm text-gray-500 ${className}`}
+      aria-hidden="true"
+      className={`flex items-center justify-center border border-secondary/15 bg-accent/40 text-secondary/60 ${className}`}
     >
-      Image
+      <ImageIcon className="size-7" strokeWidth={1.5} />
     </div>
   );
 }
