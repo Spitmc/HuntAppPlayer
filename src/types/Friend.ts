@@ -19,3 +19,8 @@ export interface FriendRequests {
   received: FriendRequest[];
   sent: FriendRequest[];
 }
+
+export interface Player {
+  id: number;
+  userNickname: string;
+}
