@@ -56,28 +56,36 @@ function RegisterPage() {
 
       {error && <p className="text-sm font-medium text-red-500">{error}</p>}
 
+      {/* The limits below mirror the back-end constraints on User */}
       <form className="flex flex-1 flex-col gap-4" onSubmit={handleSubmit}>
         <FormField
           autoComplete="username"
           label="Nom d'utilisateur"
+          maxLength={180}
           name="nickname"
+          // No "@": the login tells an email from a nickname with it
+          pattern="[^@]+"
           required
+          title="Le nom d'utilisateur ne peut pas contenir @."
         />
         <FormField
           autoComplete="given-name"
           label="Prénom"
+          maxLength={80}
           name="firstName"
           required
         />
         <FormField
           autoComplete="family-name"
           label="Nom"
+          maxLength={80}
           name="lastName"
           required
         />
         <FormField
           autoComplete="email"
           label="Email"
+          maxLength={180}
           name="email"
           required
           type="email"
@@ -85,6 +93,7 @@ function RegisterPage() {
         <FormField
           autoComplete="new-password"
           label="Mot de passe"
+          minLength={6}
           name="password"
           required
           type="password"
