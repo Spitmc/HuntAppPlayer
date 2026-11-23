@@ -22,11 +22,22 @@ interface StartHuntButtonsProps {
 
 type RunMode = "solo" | "team";
 
+const DIFFICULTY_STYLES: Record<string, string> = {
+  difficile: "bg-red-100 text-red-700",
+  facile: "bg-primary/15 text-primary-dark",
+  moyenne: "bg-amber-100 text-amber-800",
+};
+
 function HuntNotFound() {
   return (
-    <section className="flex flex-col items-center gap-4 py-10 text-center">
-      <p>Cette chasse n'existe pas ou n'est plus disponible.</p>
-      <Link className="rounded-lg bg-primary px-4 py-2" href="/hunts">
+    <section className="flex flex-col items-center gap-4 rounded-2xl border border-secondary/20 bg-white px-6 py-10 text-center shadow-sm">
+      <p className="text-sm text-ink/75">
+        Cette chasse n'existe pas ou n'est plus disponible.
+      </p>
+      <Link
+        className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition-transform active:scale-[0.98]"
+        href="/hunts"
+      >
         Retour à la liste des chasses
       </Link>
     </section>
@@ -58,10 +69,14 @@ function StartHuntButtons({ huntId }: StartHuntButtonsProps) {
   }
 
   return (
-    <div className="mt-auto flex flex-col gap-2">
-      {error !== "" && <p className="text-sm text-red-600">{error}</p>}
+    <div className="mt-auto flex flex-col gap-2.5 pt-2">
+      {error !== "" && (
+        <p className="rounded-xl bg-red-100 px-3.5 py-2 text-center text-sm font-medium text-red-700">
+          {error}
+        </p>
+      )}
       <button
-        className="rounded-lg bg-primary px-4 py-3 text-lg disabled:opacity-50"
+        className="w-full rounded-xl bg-primary px-4 py-3.5 text-base font-semibold text-white shadow-sm transition-transform active:scale-[0.98] disabled:opacity-50"
         disabled={isSending}
         onClick={() => {
           startHunt("solo");
@@ -71,7 +86,7 @@ function StartHuntButtons({ huntId }: StartHuntButtonsProps) {
         Jouer en solo
       </button>
       <button
-        className="rounded-lg border-2 px-4 py-3 text-lg disabled:opacity-50"
+        className="w-full rounded-xl border-2 border-primary bg-white px-4 py-3 text-base font-semibold text-primary-dark shadow-sm transition-transform active:scale-[0.98] disabled:shadow-none"
         disabled={isSending || !hasTeam}
         onClick={() => {
           startHunt("team");
@@ -81,12 +96,19 @@ function StartHuntButtons({ huntId }: StartHuntButtonsProps) {
         Jouer en équipe
       </button>
       {myTeam.status === "success" && !hasTeam && (
-        <p className="text-center text-sm">
-          Rejoignez une <Link href="/team">équipe</Link> pour jouer en équipe.
+        <p className="text-center text-xs text-ink/75">
+          Rejoignez une{" "}
+          <Link
+            className="font-semibold text-primary-dark underline"
+            href="/team"
+          >
+            équipe
+          </Link>{" "}
+          pour jouer en équipe.
         </p>
       )}
       {hasTeam && (
-        <p className="text-center text-xs">
+        <p className="text-center text-xs text-ink/70">
           En équipe, votre score compte dans la moyenne de votre équipe. En
           solo, il ne compte que pour vous.
         </p>
@@ -96,30 +118,48 @@ function StartHuntButtons({ huntId }: StartHuntButtonsProps) {
 }
 
 function HuntDetailContent({ hunt }: HuntDetailContentProps) {
+  const difficultyLabel = formatDifficulty(hunt.difficultyLevel),
+    difficultyStyle =
+      DIFFICULTY_STYLES[difficultyLabel.toLowerCase()] ??
+      "bg-accent/50 text-ink";
+
   return (
     <>
       <div className="relative">
         <ImagePlaceholder className="h-48 w-full rounded-2xl" />
         <Link
           aria-label="Fermer"
-          className="absolute top-2 right-2 rounded-full border bg-white p-1"
+          className="absolute top-3 right-3 flex size-9 items-center justify-center rounded-full border border-secondary/20 bg-white/95 text-ink shadow-sm backdrop-blur-sm transition-transform active:scale-95"
           href="/hunts"
         >
-          <XIcon className="size-6" />
+          <XIcon className="size-5" />
         </Link>
       </div>
-      <h1 className="border-b pb-2 text-2xl font-bold">{hunt.huntTitle}</h1>
-      <ul className="flex flex-col gap-2">
-        <li className="flex items-center gap-3">
-          <TimerIcon className="size-6 shrink-0" />
-          Temps estimé : {formatDuration(hunt.huntEstimatedMinutes)}
-        </li>
-        <li className="flex items-center gap-3">
-          <StarIcon className="size-6 shrink-0" />
-          Difficulté : {formatDifficulty(hunt.difficultyLevel)}
-        </li>
-      </ul>
-      <p>{hunt.huntDescription}</p>
+
+      <div className="flex flex-col gap-3">
+        <h1 className="text-2xl leading-tight font-bold tracking-tight text-ink">
+          {hunt.huntTitle}
+        </h1>
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${difficultyStyle}`}
+          >
+            <StarIcon className="size-3.5" />
+            {difficultyLabel}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/50 px-3 py-1 text-ink">
+            <TimerIcon className="size-3.5" />
+            {formatDuration(hunt.huntEstimatedMinutes)}
+          </span>
+        </div>
+      </div>
+
+      {hunt.huntDescription && (
+        <p className="rounded-2xl border border-secondary/20 bg-white p-4 text-sm leading-relaxed text-ink/85 shadow-sm">
+          {hunt.huntDescription}
+        </p>
+      )}
+
       <HuntRanking huntId={hunt.id} />
       <StartHuntButtons huntId={hunt.id} />
     </>
