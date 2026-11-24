@@ -107,9 +107,12 @@ function HomePage() {
         <a
           className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-primary bg-white px-4 py-3 text-sm font-semibold text-primary-dark shadow-sm transition-transform active:scale-[0.98]"
           href={backOfficeUrl}
+          rel="noopener noreferrer"
+          target="_blank"
         >
           Accéder au site de création
           <ExternalLinkIcon aria-hidden className="size-4" />
+          <span className="sr-only">(nouvel onglet)</span>
         </a>
       </section>
     </>
