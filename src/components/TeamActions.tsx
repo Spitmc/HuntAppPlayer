@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { errorMessage } from "../api/errorMessage.ts";
 import { sendJson } from "../api/sendJson.ts";
-import type { Team } from "../types/Team.ts";
+import type { Team, TeamMember } from "../types/Team.ts";
 import { MAX_TEAM_MEMBERS } from "../utils/teamLimits.ts";
 
 interface TeamActionsProps {
   error: string;
   inviteCode: string;
+  isChief: boolean;
+  members: TeamMember[];
   myClanId: null | number;
   onTeamChange: () => void;
   setError: (error: string) => void;
@@ -16,14 +18,50 @@ interface TeamActionsProps {
   teamId: string;
 }
 
-interface LeaveButtonProps {
-  isLastMember: boolean;
-  isSending: boolean;
-  onConfirm: () => void;
+type RunAction = (
+  path: string,
+  body: Record<string, number | string>,
+  fallbackMessage: string,
+) => void;
+
+// Sends a join, leave or transfer request, then goes back to the team page
+function useTeamAction(
+  onTeamChange: () => void,
+  setError: (error: string) => void,
+): [boolean, RunAction] {
+  const [, setLocation] = useLocation(),
+    [isSending, setIsSending] = useState(false),
+    runAction: RunAction = (path, body, fallbackMessage) => {
+      setError("");
+      setIsSending(true);
+      sendJson(path, body)
+        .then(() => {
+          setLocation("/team");
+          onTeamChange();
+        })
+        .catch((actionError: unknown) => {
+          setError(errorMessage(actionError, fallbackMessage));
+          setIsSending(false);
+        });
+    };
+
+  return [isSending, runAction];
 }
 
-// Leaving takes a second click: the last member's leave deletes the team
-function LeaveButton({ isLastMember, isSending, onConfirm }: LeaveButtonProps) {
+interface ConfirmButtonProps {
+  isSending: boolean;
+  label: string;
+  onConfirm: () => void;
+  question: string;
+}
+
+// Takes a second click, for actions that cannot be undone
+function ConfirmButton({
+  isSending,
+  label,
+  onConfirm,
+  question,
+}: ConfirmButtonProps) {
   const [isConfirming, setIsConfirming] = useState(false);
 
   if (!isConfirming) {
@@ -35,19 +73,14 @@ function LeaveButton({ isLastMember, isSending, onConfirm }: LeaveButtonProps) {
         }}
         type="button"
       >
-        Quitter
+        {label}
       </button>
     );
   }
 
   return (
     <div className="flex flex-col items-center gap-2 text-sm">
-      <p>
-        {/* The chief can only leave when alone, and the team is then deleted */}
-        {isLastMember
-          ? "Vous êtes le dernier membre : l'équipe sera supprimée."
-          : "Quitter l'équipe ?"}
-      </p>
+      <p>{question}</p>
       <div className="flex gap-3">
         <button
           className="rounded border px-3 py-1 disabled:opacity-50"
@@ -65,9 +98,68 @@ function LeaveButton({ isLastMember, isSending, onConfirm }: LeaveButtonProps) {
           onClick={onConfirm}
           type="button"
         >
-          Quitter
+          {label}
         </button>
       </div>
+    </div>
+  );
+}
+
+interface TransferControlProps {
+  isSending: boolean;
+  members: TeamMember[];
+  runAction: RunAction;
+  teamId: string;
+}
+
+function TransferControl({
+  isSending,
+  members,
+  runAction,
+  teamId,
+}: TransferControlProps) {
+  const [newChiefId, setNewChiefId] = useState(""),
+    // The chief is the connected user: the team goes to one of the others
+    otherMembers = members.filter((member) => member.clanRole !== "CLAN_CHIEF"),
+    newChief = otherMembers.find(
+      (member) => String(member.userId) === newChiefId,
+    );
+
+  if (otherMembers.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <select
+        aria-label="Nouveau chef"
+        className="min-w-0 flex-1 rounded border px-2 py-1"
+        onChange={(event) => {
+          setNewChiefId(event.target.value);
+        }}
+        value={newChiefId}
+      >
+        <option value="">Léguer l'équipe à…</option>
+        {otherMembers.map((member) => (
+          <option key={member.userId} value={member.userId}>
+            {member.userNickname}
+          </option>
+        ))}
+      </select>
+      {newChief && (
+        <ConfirmButton
+          isSending={isSending}
+          label="Léguer"
+          onConfirm={() => {
+            runAction(
+              `/api/clans/${teamId}/transfer`,
+              { userId: newChief.userId },
+              "Impossible de léguer l'équipe.",
+            );
+          }}
+          question={`Léguer l'équipe à ${newChief.userNickname} ? Vous ne serez plus chef.`}
+        />
+      )}
     </div>
   );
 }
@@ -75,6 +167,8 @@ function LeaveButton({ isLastMember, isSending, onConfirm }: LeaveButtonProps) {
 function TeamActions({
   error,
   inviteCode,
+  isChief,
+  members,
   myClanId,
   onTeamChange,
   setError,
@@ -82,29 +176,11 @@ function TeamActions({
   team,
   teamId,
 }: TeamActionsProps) {
-  const [, setLocation] = useLocation(),
-    [isSending, setIsSending] = useState(false),
-    hasOtherTeam = myClanId !== null && myClanId !== team.id,
+  const hasOtherTeam = myClanId !== null && myClanId !== team.id,
     isFull = team.memberCount >= MAX_TEAM_MEMBERS,
     isMember = myClanId === team.id,
     needsCode = team.clanJoinMode === "CLAN_INVITE",
-    runAction = (
-      path: string,
-      body: Record<string, string>,
-      fallbackMessage: string,
-    ) => {
-      setError("");
-      setIsSending(true);
-      sendJson(path, body)
-        .then(() => {
-          setLocation("/team");
-          onTeamChange();
-        })
-        .catch((actionError: unknown) => {
-          setError(errorMessage(actionError, fallbackMessage));
-          setIsSending(false);
-        });
-    };
+    [isSending, runAction] = useTeamAction(onTeamChange, setError);
 
   return (
     <>
@@ -113,12 +189,26 @@ function TeamActions({
           Code d'invitation : <strong>{team.clanInviteCode}</strong>
         </p>
       )}
+      {isChief && (
+        <TransferControl
+          isSending={isSending}
+          members={members}
+          runAction={runAction}
+          teamId={teamId}
+        />
+      )}
       <div className="flex items-center justify-between gap-2">
         <h3>Liste des membres</h3>
         {isMember && (
-          <LeaveButton
-            isLastMember={team.memberCount === 1}
+          <ConfirmButton
             isSending={isSending}
+            label="Quitter"
+            // The chief can only leave when alone, and the team is then deleted
+            question={
+              team.memberCount === 1
+                ? "Vous êtes le dernier membre : l'équipe sera supprimée."
+                : "Quitter l'équipe ?"
+            }
             onConfirm={() => {
               runAction(
                 `/api/clans/${teamId}/leave`,
