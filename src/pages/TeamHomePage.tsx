@@ -6,11 +6,12 @@ import type { MyTeam } from "../types/Team.ts";
 import TeamChatPage from "./TeamChatPage.tsx";
 import TeamListPage from "./TeamListPage.tsx";
 
-const TeamCreatePage = lazy(() => import("./TeamCreatePage.tsx")),
-  TeamDetailPage = lazy(() => import("./TeamDetailPage.tsx"));
+const TeamDetailPage = lazy(() => import("./TeamDetailPage.tsx")),
+  TeamEditPage = lazy(() => import("./TeamEditPage.tsx")),
+  TeamFormPage = lazy(() => import("./TeamFormPage.tsx"));
 
 /**
- * Handles /team, /team/new and /team/:id together, so the team list stays
+ * Handles /team, /team/new, /team/:id and /team/:id/edit together, so the team list stays
  * mounted (and is not loaded again) while a dialog opens and closes over it.
  */
 function TeamHomePage() {
@@ -41,7 +42,10 @@ function TeamHomePage() {
       <Suspense>
         <Switch>
           <Route path="/team/new">
-            <TeamCreatePage onTeamChange={refreshTeams} />
+            <TeamFormPage onTeamChange={refreshTeams} />
+          </Route>
+          <Route path="/team/:id/edit">
+            <TeamEditPage onTeamChange={refreshTeams} />
           </Route>
           <Route path="/team/:id">
             <TeamDetailPage myTeam={myTeam} onTeamChange={refreshTeams} />
