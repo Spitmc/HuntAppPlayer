@@ -54,16 +54,24 @@ function TeamTypeSelector({ label, onChange }: TeamTypeSelectorProps) {
   );
 }
 
-interface TeamCreatePageProps {
+interface TeamFormPageProps {
   onTeamChange: () => void;
+  // Team to edit; without it, a new team is created
+  team?: Team;
 }
 
-function TeamCreatePage({ onTeamChange }: TeamCreatePageProps) {
+function TeamFormPage({ onTeamChange, team }: TeamFormPageProps) {
   const [, setLocation] = useLocation(),
     [error, setError] = useState(""),
     [isSending, setIsSending] = useState(false),
-    [typeIndex, setTypeIndex] = useState(0),
+    [typeIndex, setTypeIndex] = useState(() =>
+      Math.max(
+        0,
+        TEAM_TYPES.findIndex((type) => type.value === team?.clanJoinMode),
+      ),
+    ),
     teamType = TEAM_TYPES[typeIndex],
+    backHref = team ? `/team/${String(team.id)}` : "/team",
     changeType = (step: number) => {
       setTypeIndex(
         (index) => (index + step + TEAM_TYPES.length) % TEAM_TYPES.length,
@@ -75,30 +83,46 @@ function TeamCreatePage({ onTeamChange }: TeamCreatePageProps) {
       setIsSending(true);
 
       const formData = new FormData(event.currentTarget),
-        description = getFormString(formData, "description");
+        description = getFormString(formData, "description"),
+        body = {
+          // null clears the description of an edited team
+          clanDescription: description === "" ? null : description,
+          clanJoinMode: teamType.value,
+          clanName: getFormString(formData, "name"),
+        };
 
-      sendJson<Team>("/api/clans", {
-        clanJoinMode: teamType.value,
-        clanName: getFormString(formData, "name"),
-        ...(description === "" ? {} : { clanDescription: description }),
-      })
+      (team
+        ? sendJson<Team>(`/api/clans/${String(team.id)}`, body, "PATCH")
+        : sendJson<Team>("/api/clans", body)
+      )
         .then(() => {
-          setLocation("/team");
+          setLocation(backHref);
           onTeamChange();
         })
-        .catch((createError: unknown) => {
-          setError(errorMessage(createError, "Impossible de créer l'équipe."));
+        .catch((sendError: unknown) => {
+          setError(
+            errorMessage(
+              sendError,
+              team
+                ? "Impossible de modifier l'équipe."
+                : "Impossible de créer l'équipe.",
+            ),
+          );
           setIsSending(false);
         });
     };
 
   return (
-    <Dialog closeHref="/team" title="Créez votre équipe">
+    <Dialog
+      closeHref={backHref}
+      title={team ? "Modifiez votre équipe" : "Créez votre équipe"}
+    >
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <label className="flex items-center gap-2">
           Nom de l'équipe :
           <input
             className="min-w-0 flex-1 rounded border px-2 py-1"
+            defaultValue={team?.clanName}
             maxLength={80}
             minLength={3}
             name="name"
@@ -110,6 +134,7 @@ function TeamCreatePage({ onTeamChange }: TeamCreatePageProps) {
           Description :
           <textarea
             className="h-32 rounded border px-2 py-1"
+            defaultValue={team?.clanDescription ?? ""}
             maxLength={255}
             name="description"
           />
@@ -117,7 +142,10 @@ function TeamCreatePage({ onTeamChange }: TeamCreatePageProps) {
         <TeamTypeSelector label={teamType.label} onChange={changeType} />
         {error !== "" && <p className="text-sm text-red-700">{error}</p>}
         <div className="flex justify-between">
-          <Link className="rounded bg-black px-4 py-1 text-white" href="/team">
+          <Link
+            className="rounded bg-black px-4 py-1 text-white"
+            href={backHref}
+          >
             Annuler
           </Link>
           <button
@@ -125,7 +153,7 @@ function TeamCreatePage({ onTeamChange }: TeamCreatePageProps) {
             disabled={isSending}
             type="submit"
           >
-            Créer
+            {team ? "Enregistrer" : "Créer"}
           </button>
         </div>
       </form>
@@ -133,4 +161,4 @@ function TeamCreatePage({ onTeamChange }: TeamCreatePageProps) {
   );
 }
 
-export default TeamCreatePage;
+export default TeamFormPage;

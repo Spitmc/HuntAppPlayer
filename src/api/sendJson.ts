@@ -34,7 +34,7 @@ async function readErrorMessage(response: Response): Promise<string> {
 
 export async function sendJson<T = void>(
   path: string,
-  body: Record<string, number | string> = {},
+  body: Record<string, null | number | string> = {},
   method: "DELETE" | "PATCH" | "POST" = "POST",
 ): Promise<T> {
   const token = localStorage.getItem("jwt_token"),
