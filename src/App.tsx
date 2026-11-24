@@ -40,8 +40,8 @@ function App() {
                 <Route component={HuntDetailPage} path="/hunts/:id" />
                 <Route component={RunListPage} path="/runs" />
                 <Route component={RiddlePage} path="/runs/:id" />
-                {/* /team, /team/new and /team/:id: see TeamHomePage. */}
-                <Route component={TeamHomePage} path="/team/:id?" />
+                {/* /team, /team/new, /team/:id and /team/:id/edit: see TeamHomePage. */}
+                <Route component={TeamHomePage} path="/team/:id?/:action?" />
                 <Route component={ProfilePage} path="/profile" />
                 <Route component={FriendsPage} path="/friends" />
                 <Route component={ConversationListPage} path="/messages" />
