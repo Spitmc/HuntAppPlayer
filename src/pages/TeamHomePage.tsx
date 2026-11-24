@@ -35,10 +35,10 @@ function TeamHomePage() {
           Impossible de charger votre équipe.
         </StatusMessage>
       )}
-      {isHome && myTeam.status === "success" && myTeam.data.clanId !== null && (
+      {myTeam.status === "success" && myTeam.data.clanId !== null && (
         <TeamChatPage teamId={myTeam.data.clanId} />
       )}
-      {(!isHome || hasNoTeam) && <TeamListPage key={listVersion} />}
+      {hasNoTeam && <TeamListPage key={listVersion} />}
       <Suspense>
         <Switch>
           <Route path="/team/new">
