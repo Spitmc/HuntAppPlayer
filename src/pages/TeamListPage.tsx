@@ -1,4 +1,12 @@
-import { PlusIcon, SearchIcon, TrophyIcon, UsersIcon } from "lucide-react";
+import {
+  ChevronRightIcon,
+  GlobeIcon,
+  LockIcon,
+  PlusIcon,
+  SearchIcon,
+  TrophyIcon,
+  UsersIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
 import StatBadge from "../components/StatBadge.tsx";
@@ -35,16 +43,28 @@ interface TeamPageContentProps extends Omit<TeamPageProps, "path"> {
 }
 
 function TeamItem({ team }: { team: Team }) {
+  const isInvite = team.clanJoinMode === "CLAN_INVITE",
+    JoinModeIcon = isInvite ? LockIcon : GlobeIcon;
+
   return (
     <li>
       <Link
-        className="flex items-center justify-between gap-2 p-3"
+        className="flex items-center gap-3 px-3.5 py-3 transition-colors active:bg-accent/30"
         href={`/team/${String(team.id)}`}
       >
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-sm font-bold">{team.clanName}</span>
-          <span className="text-xs">
-            {team.clanJoinMode === "CLAN_INVITE" ? "Sur invitation" : "Ouvert"}
+        <span
+          aria-hidden
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-base font-bold text-primary-dark uppercase"
+        >
+          {team.clanName.charAt(0)}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="truncate text-sm font-semibold text-ink">
+            {team.clanName}
+          </span>
+          <span className="inline-flex w-fit items-center gap-1 rounded-full bg-accent/50 px-2.5 py-0.5 text-xs font-medium text-ink">
+            <JoinModeIcon aria-hidden className="size-3.5" />
+            {isInvite ? "Sur invitation" : "Ouvert"}
           </span>
         </span>
         <StatBadge
@@ -55,6 +75,10 @@ function TeamItem({ team }: { team: Team }) {
         {typeof team.score === "number" && (
           <StatBadge icon={TrophyIcon} label="Score" value={team.score} />
         )}
+        <ChevronRightIcon
+          aria-hidden
+          className="size-5 shrink-0 text-secondary/45"
+        />
       </Link>
     </li>
   );
@@ -83,7 +107,7 @@ function TeamPageContent({
   return (
     <>
       {teams.length > 0 && (
-        <ul className="flex flex-col divide-y rounded-lg border-2">
+        <ul className="flex flex-col divide-y divide-secondary/15 overflow-hidden rounded-2xl border border-secondary/20 bg-white shadow-sm">
           {teams.map((team) => (
             <TeamItem key={team.id} team={team} />
           ))}
@@ -91,7 +115,7 @@ function TeamPageContent({
       )}
       {isLast && nextPage !== "" && (
         <button
-          className="self-center rounded-lg border border-primary px-4 py-2"
+          className="w-full rounded-xl border-2 border-primary bg-white px-5 py-3 text-sm font-semibold text-primary-dark shadow-sm transition-transform active:scale-[0.98]"
           onClick={() => {
             onLoadMore(nextPage);
           }}
@@ -153,27 +177,26 @@ function TeamListPage() {
   return (
     <>
       <TeamHeader />
-      <label className="flex items-center gap-2 rounded-lg border-2 px-2 py-1">
-        <SearchIcon className="size-5 shrink-0" />
+      <label className="flex items-center gap-2 rounded-xl border border-secondary/30 bg-white px-3.5 py-2.5 shadow-sm focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30">
+        <SearchIcon aria-hidden className="size-5 shrink-0 text-secondary/60" />
         <span className="sr-only">Rechercher une équipe</span>
         <input
-          className="min-w-0 flex-1 text-lg outline-none"
+          className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink/50"
           onChange={(event) => {
             setSearch(event.target.value);
           }}
-          placeholder="Rechercher"
+          placeholder="Rechercher une équipe"
           type="search"
           value={search}
         />
       </label>
-      <h2 className="text-lg">Trouver une équipe</h2>
-      {/* A new search starts again from the first page. */}
+      <h2 className="text-lg font-bold text-ink">Trouver une équipe</h2>
       <TeamResults key={query} query={query} />
       <Link
-        className="flex items-center justify-center gap-2 self-center rounded-lg bg-black px-6 py-2 text-white"
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition-transform active:scale-[0.98] disabled:opacity-50"
         href="/team/new"
       >
-        <PlusIcon className="size-6" />
+        <PlusIcon aria-hidden className="size-5" />
         Créer une nouvelle équipe
       </Link>
     </>
