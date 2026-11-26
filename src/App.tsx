@@ -20,6 +20,7 @@ const ConversationListPage = lazy(
   RegisterPage = lazy(() => import("./pages/RegisterPage.tsx")),
   RiddlePage = lazy(() => import("./pages/RiddlePage.tsx")),
   RunListPage = lazy(() => import("./pages/RunListPage.tsx")),
+  SettingsPage = lazy(() => import("./pages/SettingsPage.tsx")),
   TeamHomePage = lazy(() => import("./pages/TeamHomePage.tsx")),
   WelcomePage = lazy(() => import("./pages/WelcomePage.tsx")),
   PAGE_FALLBACK = <StatusMessage isLoading>Chargement…</StatusMessage>;
@@ -43,6 +44,7 @@ function App() {
                 {/* /team, /team/new, /team/:id and /team/:id/edit: see TeamHomePage. */}
                 <Route component={TeamHomePage} path="/team/:id?/:action?" />
                 <Route component={ProfilePage} path="/profile" />
+                <Route component={SettingsPage} path="/settings" />
                 <Route component={FriendsPage} path="/friends" />
                 <Route component={ConversationListPage} path="/messages" />
                 <Route component={ConversationPage} path="/messages/:id" />
