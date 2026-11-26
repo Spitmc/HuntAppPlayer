@@ -4,5 +4,6 @@ export interface Me {
   id: number;
   lastName: string;
   nickname: string;
+  registeredAt: null | string;
   role: string;
 }
