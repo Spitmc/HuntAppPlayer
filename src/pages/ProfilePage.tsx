@@ -163,13 +163,13 @@ function ProfilePage() {
         <h1 className="text-2xl font-bold tracking-tight text-ink">
           Mon profil
         </h1>
-        <button
+        <Link
           aria-label="Paramètres"
           className="flex size-9 items-center justify-center rounded-full border border-secondary/20 bg-white text-ink shadow-sm transition-transform active:scale-95"
-          type="button"
+          href="/settings"
         >
           <SettingsIcon className="size-5" />
-        </button>
+        </Link>
       </div>
       <ProfileCard me={me.data} onLogout={handleLogout} />
       <h2 className="text-lg font-bold text-ink">Historique des chasses</h2>
