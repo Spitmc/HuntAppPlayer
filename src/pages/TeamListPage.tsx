@@ -59,22 +59,24 @@ function TeamItem({ team }: { team: Team }) {
           {team.clanName.charAt(0)}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate text-sm font-semibold text-ink">
-            {team.clanName}
+          <span className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
+              {team.clanName}
+            </span>
+            <StatBadge
+              icon={UsersIcon}
+              label="Membres"
+              value={`${String(team.memberCount)}/${String(MAX_TEAM_MEMBERS)}`}
+            />
+            {typeof team.score === "number" && (
+              <StatBadge icon={TrophyIcon} label="Score" value={team.score} />
+            )}
           </span>
-          <span className="inline-flex w-fit items-center gap-1 rounded-full bg-accent/50 px-2.5 py-0.5 text-xs font-medium text-ink">
+          <span className="inline-flex w-fit items-center gap-1 rounded-full bg-accent/50 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-ink">
             <JoinModeIcon aria-hidden className="size-3.5" />
             {isInvite ? "Sur invitation" : "Ouvert"}
           </span>
         </span>
-        <StatBadge
-          icon={UsersIcon}
-          label="Membres"
-          value={`${String(team.memberCount)}/${String(MAX_TEAM_MEMBERS)}`}
-        />
-        {typeof team.score === "number" && (
-          <StatBadge icon={TrophyIcon} label="Score" value={team.score} />
-        )}
         <ChevronRightIcon
           aria-hidden
           className="size-5 shrink-0 text-secondary/45"
