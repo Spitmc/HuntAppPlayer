@@ -18,7 +18,6 @@ const CARD = "rounded-2xl border border-secondary/20 bg-white shadow-sm",
     "rounded-xl border border-secondary/30 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/50 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none",
   SUCCESS =
     "flex items-center gap-2 rounded-xl bg-primary/15 px-3.5 py-2 text-sm font-medium text-primary-dark",
-
   FIELDS = [
     {
       autoComplete: "username",
