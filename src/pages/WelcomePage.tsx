@@ -36,6 +36,9 @@ function WelcomePage() {
           S'inscrire
         </Link>
       </div>
+      <Link className="text-xs text-ink/70 underline" href="/conditions">
+        Conditions d'utilisation
+      </Link>
     </main>
   );
 }

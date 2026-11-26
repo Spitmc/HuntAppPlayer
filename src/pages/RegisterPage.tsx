@@ -106,6 +106,13 @@ function RegisterPage() {
           type="password"
         />
         <p className="text-sm">
+          En créant un compte, vous acceptez les{" "}
+          <Link className="underline" href="/conditions">
+            conditions d'utilisation
+          </Link>
+          .
+        </p>
+        <p className="text-sm">
           Déjà un compte ? <Link href="/login">Se connecter</Link>
         </p>
         <button
