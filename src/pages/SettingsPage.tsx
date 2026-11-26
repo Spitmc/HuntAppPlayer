@@ -1,7 +1,14 @@
-import { ArrowLeftIcon, CalendarIcon, CheckIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  CalendarIcon,
+  CheckIcon,
+  ChevronRightIcon,
+  FileTextIcon,
+} from "lucide-react";
 import { type SubmitEvent, useId, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useRoute } from "wouter";
 import { sendJson } from "../api/sendJson.ts";
+import EmailDialog from "../components/EmailDialog.tsx";
 import StatusMessage from "../components/StatusMessage.tsx";
 import { useFetch } from "../hooks/useFetch.ts";
 import type { Me } from "../types/User.ts";
@@ -9,15 +16,10 @@ import type { Me } from "../types/User.ts";
 const CARD = "rounded-2xl border border-secondary/20 bg-white shadow-sm",
   INPUT =
     "rounded-xl border border-secondary/30 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/50 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none",
-  // Field names of the API (PATCH /api/users/{id}) and of the form.
+  SUCCESS =
+    "flex items-center gap-2 rounded-xl bg-primary/15 px-3.5 py-2 text-sm font-medium text-primary-dark",
+
   FIELDS = [
-    {
-      autoComplete: "email",
-      label: "Adresse e-mail",
-      name: "userEmail",
-      type: "email",
-      value: (me: Me) => me.email,
-    },
     {
       autoComplete: "username",
       label: "Pseudonyme",
@@ -44,10 +46,14 @@ const CARD = "rounded-2xl border border-secondary/20 bg-white shadow-sm",
 interface FieldProps {
   autoComplete: string;
   defaultValue: string;
-  hint?: string;
   label: string;
   name: string;
   type: string;
+}
+
+interface EmailCardProps {
+  email: string;
+  isChanged: boolean;
 }
 
 interface AccountFormProps {
@@ -55,14 +61,7 @@ interface AccountFormProps {
   onSaved: () => void;
 }
 
-function Field({
-  autoComplete,
-  defaultValue,
-  hint,
-  label,
-  name,
-  type,
-}: FieldProps) {
+function Field({ autoComplete, defaultValue, label, name, type }: FieldProps) {
   const id = useId();
 
   return (
@@ -80,9 +79,6 @@ function Field({
         required
         type={type}
       />
-      {typeof hint === "string" && (
-        <p className="text-xs text-ink/70">{hint}</p>
-      )}
     </div>
   );
 }
@@ -102,13 +98,44 @@ function readChanges(formData: FormData, me: Me): Record<string, string> {
   return changes;
 }
 
-/**
- * Only the changed fields are sent. The login token holds the e-mail address,
- * so after changing it the player has to log in again.
- */
+function EmailCard({ email, isChanged }: EmailCardProps) {
+  return (
+    <section className={`flex flex-col gap-3 p-4 ${CARD}`}>
+      <h2 className="text-lg font-bold text-ink">Adresse e-mail</h2>
+      <div className="flex items-center justify-between gap-3">
+        <span className="min-w-0 truncate text-sm text-ink">{email}</span>
+        <Link
+          className="shrink-0 rounded-xl border border-secondary/30 bg-white px-3.5 py-2 text-sm font-semibold text-ink shadow-sm transition-transform active:scale-[0.98]"
+          href="/settings/email"
+        >
+          Modifier
+        </Link>
+      </div>
+      {isChanged && (
+        <p className={SUCCESS}>
+          <CheckIcon aria-hidden className="size-4" />
+          Votre adresse e-mail a été modifiée.
+        </p>
+      )}
+    </section>
+  );
+}
+
+function TermsLink() {
+  return (
+    <Link
+      className={`flex items-center gap-3 px-4 py-3.5 text-sm font-semibold text-ink transition-colors active:bg-accent/30 ${CARD}`}
+      href="/conditions"
+    >
+      <FileTextIcon aria-hidden className="size-5 text-primary-dark" />
+      <span className="flex-1">Conditions d'utilisation</span>
+      <ChevronRightIcon aria-hidden className="size-5 text-secondary/45" />
+    </Link>
+  );
+}
+
 function AccountForm({ me, onSaved }: AccountFormProps) {
-  const [, setLocation] = useLocation(),
-    [error, setError] = useState(""),
+  const [error, setError] = useState(""),
     [isSaved, setIsSaved] = useState(false),
     [isSending, setIsSending] = useState(false),
     handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -127,11 +154,6 @@ function AccountForm({ me, onSaved }: AccountFormProps) {
       sendJson(`/api/users/${String(me.id)}`, changes, "PATCH")
         .then(() => {
           setIsSending(false);
-          if ("userEmail" in changes) {
-            localStorage.removeItem("jwt_token");
-            setLocation("/login");
-            return;
-          }
           setIsSaved(true);
           onSaved();
         })
@@ -156,9 +178,6 @@ function AccountForm({ me, onSaved }: AccountFormProps) {
           label={field.label}
           name={field.name}
           type={field.type}
-          {...(field.name === "userEmail"
-            ? { hint: "Après un changement d'e-mail, reconnectez-vous." }
-            : {})}
         />
       ))}
       {error !== "" && (
@@ -167,7 +186,7 @@ function AccountForm({ me, onSaved }: AccountFormProps) {
         </p>
       )}
       {isSaved && (
-        <p className="flex items-center gap-2 rounded-xl bg-primary/15 px-3.5 py-2 text-sm font-medium text-primary-dark">
+        <p className={SUCCESS}>
           <CheckIcon aria-hidden className="size-4" />
           Vos informations sont à jour.
         </p>
@@ -184,7 +203,9 @@ function AccountForm({ me, onSaved }: AccountFormProps) {
 }
 
 function SettingsPage() {
-  const me = useFetch<Me>("/api/me");
+  const me = useFetch<Me>("/api/me"),
+    [isEmailDialog] = useRoute("/settings/email"),
+    [isEmailChanged, setIsEmailChanged] = useState(false);
 
   if (me.status === "loading") {
     return <StatusMessage isLoading>Chargement…</StatusMessage>;
@@ -225,7 +246,18 @@ function SettingsPage() {
           })}
         </p>
       )}
+      <EmailCard email={me.data.email} isChanged={isEmailChanged} />
       <AccountForm me={me.data} onSaved={me.retry} />
+      <TermsLink />
+      {isEmailDialog && (
+        <EmailDialog
+          currentEmail={me.data.email}
+          onChanged={() => {
+            setIsEmailChanged(true);
+            me.retry();
+          }}
+        />
+      )}
     </>
   );
 }
