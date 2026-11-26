@@ -25,6 +25,18 @@ function createAccount(form: FormData) {
   });
 }
 
+function TermsNotice() {
+  return (
+    <p className="text-sm">
+      En créant un compte, vous acceptez les{" "}
+      <Link className="underline" href="/conditions">
+        conditions d'utilisation
+      </Link>
+      .
+    </p>
+  );
+}
+
 function RegisterPage() {
   const [, setLocation] = useLocation(),
     [error, setError] = useState(""),
@@ -105,6 +117,7 @@ function RegisterPage() {
           required
           type="password"
         />
+        <TermsNotice />
         <p className="text-sm">
           Déjà un compte ? <Link href="/login">Se connecter</Link>
         </p>

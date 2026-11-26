@@ -8,11 +8,9 @@ interface StatBadgeProps {
 
 function StatBadge({ icon: Icon, label, value }: StatBadgeProps) {
   return (
-    <span className="flex items-center gap-1">
-      <Icon aria-hidden className="size-6 shrink-0" />
-      <span className="min-w-14 rounded border px-1 text-center text-xs">
-        {value}
-      </span>
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent/50 px-3 py-1 text-sm font-semibold text-ink">
+      <Icon aria-hidden className="size-5 shrink-0" />
+      {value}
       <span className="sr-only">{label}</span>
     </span>
   );

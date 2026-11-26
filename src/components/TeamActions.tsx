@@ -67,7 +67,7 @@ function ConfirmButton({
   if (!isConfirming) {
     return (
       <button
-        className="rounded border border-red-700 px-3 py-1 text-sm text-red-700"
+        className="rounded-xl bg-red-100 px-3.5 py-2 text-xs font-semibold text-red-700 transition-transform active:scale-95"
         onClick={() => {
           setIsConfirming(true);
         }}
@@ -164,6 +164,17 @@ function TransferControl({
   );
 }
 
+function InviteCode({ code }: { code: string }) {
+  return (
+    <p className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-secondary/20 bg-white px-3.5 py-2.5 text-sm text-ink/75 shadow-sm">
+      Code d'invitation
+      <strong className="rounded-full bg-primary/15 px-3 py-1 font-mono text-sm tracking-widest text-primary-dark">
+        {code}
+      </strong>
+    </p>
+  );
+}
+
 function TeamActions({
   error,
   inviteCode,
@@ -185,9 +196,7 @@ function TeamActions({
   return (
     <>
       {isMember && typeof team.clanInviteCode === "string" && (
-        <p className="text-sm">
-          Code d'invitation : <strong>{team.clanInviteCode}</strong>
-        </p>
+        <InviteCode code={team.clanInviteCode} />
       )}
       {isChief && (
         <TransferControl
@@ -198,7 +207,7 @@ function TeamActions({
         />
       )}
       <div className="flex items-center justify-between gap-2">
-        <h3>Liste des membres</h3>
+        <h3 className="text-base font-bold text-ink">Liste des membres</h3>
         {isMember && (
           <ConfirmButton
             isSending={isSending}
@@ -220,7 +229,7 @@ function TeamActions({
         )}
         {!isMember && !hasOtherTeam && (
           <button
-            className="rounded bg-black px-3 py-1 text-sm text-white disabled:opacity-50"
+            className="rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-transform active:scale-95 disabled:opacity-50"
             disabled={
               isFull || isSending || (needsCode && inviteCode.trim() === "")
             }
@@ -238,12 +247,14 @@ function TeamActions({
         )}
       </div>
       {hasOtherTeam && (
-        <p className="text-sm">Vous faites déjà partie d'une équipe.</p>
+        <p className="text-xs text-ink/70">
+          Vous faites déjà partie d'une équipe.
+        </p>
       )}
       {!isMember && !hasOtherTeam && needsCode && (
         <input
           aria-label="Code d'invitation"
-          className="rounded border px-2 py-1"
+          className="rounded-xl border border-secondary/30 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/50 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none"
           maxLength={20}
           onChange={(event) => {
             setInviteCode(event.target.value);
@@ -253,7 +264,11 @@ function TeamActions({
           value={inviteCode}
         />
       )}
-      {error !== "" && <p className="text-sm text-red-700">{error}</p>}
+      {error !== "" && (
+        <p className="rounded-xl bg-red-100 px-3.5 py-2 text-sm font-medium text-red-700">
+          {error}
+        </p>
+      )}
     </>
   );
 }

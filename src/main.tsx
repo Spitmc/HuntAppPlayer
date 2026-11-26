@@ -11,6 +11,10 @@ if (rootElement === null) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <div className="min-h-dvh bg-accent/50">
+      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-[color-mix(in_srgb,var(--color-accent)_25%,white)] shadow-xl md:border-x md:border-secondary/20">
+        <App />
+      </div>
+    </div>
   </StrictMode>,
 );
