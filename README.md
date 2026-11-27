@@ -57,13 +57,27 @@ Ouvrez l'adresse affichée par Vite, sur le port 5173. En développement, Vite t
 
 Pour se connecter : `player@example.com`, mot de passe `password`. Le formulaire accepte aussi le pseudo. Les autres comptes sont dans le README du back.
 
+## Production
+
+La version compilée est servie sous `/app/`, car le site des concepteurs occupe la racine du domaine. Ce préfixe ne concerne que `npm run build` et `npm run preview` : `npm run dev` reste à la racine.
+
+Le `Dockerfile` compile l'application, puis la sert avec nginx. Une adresse inconnue sous `/app/` renvoie `index.html`, pour qu'une page puisse être rechargée.
+
+```bash
+docker build --build-arg VITE_BACKEND_URL=https://votre-domaine.fr -t sae-front .
+```
+
+En production, `VITE_BACKEND_URL` est l'adresse du site des concepteurs, utilisée par le lien de la page d'accueil. Les appels à l'API restent sur le même domaine (`/api`).
+
+Le déploiement complet (front, back, base de données et Apache) est décrit dans le README du back.
+
 ## Scripts
 
 | Commande | Utilisation |
 | --- | --- |
 | `npm run dev` | Serveur de développement |
 | `npm run build` | Vérification des types et compilation |
-| `npm run preview` | Aperçu de la version compilée |
+| `npm run preview` | Aperçu de la version compilée, sous `/app/` |
 | `npm run lint` | ESLint et Stylelint |
 | `npm run fix` | Correction automatique |
 
