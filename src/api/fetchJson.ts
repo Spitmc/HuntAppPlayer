@@ -39,7 +39,7 @@ export async function fetchJson<T>(
 
   if (response.status === 401) {
     localStorage.removeItem("jwt_token");
-    window.location.assign("/login");
+    window.location.assign(`${import.meta.env.BASE_URL}login`);
   }
 
   if (!response.ok) {

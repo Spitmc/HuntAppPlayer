@@ -56,7 +56,7 @@ export async function sendJson<T = void>(
   // A token was sent but refused: the session has expired.
   if (response.status === 401 && token) {
     localStorage.removeItem("jwt_token");
-    window.location.assign("/login");
+    window.location.assign(`${import.meta.env.BASE_URL}login`);
     throw new ApiError(response.status, path, SESSION_EXPIRED_MESSAGE);
   }
 
